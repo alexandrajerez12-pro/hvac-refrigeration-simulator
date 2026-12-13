@@ -93,6 +93,14 @@
     @media (prefers-reduced-motion: reduce) { body.anim .alert-box, body.anim .tip, body.anim .tip-btn { animation: none !important; } }
     .check { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 0.88rem; color: #cbd5e1; cursor: pointer; }
     .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+    .alert-box.rec { background: rgba(168,85,247,0.13); border-color: #a855f7; color: #e9d5ff; }
+    .alert-box.rec .tip { border-color: #a855f7; min-width: min(420px, 90vw); }
+    .alert-box.rec .tip::before { border-color: #a855f7; }
+    .rec-table { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: 0.78rem; }
+    .rec-table td { padding: 4px 6px; border-bottom: 1px solid #1e293b; vertical-align: top; }
+    .rec-table td:last-child { text-align: right; white-space: nowrap; color: #f8fafc; }
+    body.anim .alert-box.rec { animation: alertIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both, recGlow 2.8s ease-in-out 0.5s 2; }
+    @keyframes recGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(168,85,247,0); } 50% { box-shadow: 0 0 0 3px rgba(168,85,247,0.25), 0 0 18px rgba(168,85,247,0.35); } }
     .alert-box.ok { background: rgba(34,197,94,0.1); border-color: #22c55e; color: #bbf7d0; }
     .svg-wrapper { display: flex; flex-direction: column; justify-content: space-between; }
     svg { width: 100%; height: auto; max-height: 540px; background: #0b1120; border-radius: 10px; border: 1px solid var(--border); }
@@ -1013,6 +1021,123 @@
       return `<b class="tip-title">${t.tipTitle}</b><ul>${tp[state.lang].map(i => `<li>${i}</li>`).join('')}</ul><div class="tip-fine">${t.tipFine}</div>`;
     }
 
+    // ---------------- Technology recommendations (only when the case warrants it) ----------------
+    // Each returns { key, cls:'rec', html (short message), tipHtml (specific, computed suggestion), data (for Copy for AI) }
+    function recommendations(c) {
+      const es = state.lang === 'es', L = (en, sp) => es ? sp : en;
+      const r = c.r, out = [];
+      const P = psia => formatPress(psia), Tt = f => formatTemp(f), D = d => formatDelta(d);
+      const row = (k, v) => `<tr><td>${k}</td><td><b>${v}</b></td></tr>`;
+      const table = rows => `<table class="rec-table">${rows.join('')}</table>`;
+      const head = L('🛠 Technology recommendation', '🛠 Recomendación tecnológica');
+      const tipWrap = (title, body, foot) => `<b class="tip-title">${title}</b>${body}${foot ? `<div class="tip-fine">${foot}</div>` : ''}`;
+      const round1 = v => Math.round(v * 10) / 10;
+
+      // 1. Two-stage / compound / cascade when one stage is not viable
+      if (!c.trans && c.ratio > (state.ref === 'R744' ? 4.5 : 7.5)) {
+        const pi = Math.sqrt(c.lowPsia * c.highPsia);
+        const ti = getSatTempF(state.ref, pi);
+        const r1 = pi / c.lowPsia, r2 = c.highPsia / pi;
+        const d1 = dischargeF(r, c.suctF, r1);
+        const d2 = dischargeF(r, ti + 2, r2);
+        const alt = {
+          R717: L('Alternatives: compound screw with economizer and thermosyphon oil cooling, or an NH₃/CO₂ cascade to cut the ammonia charge. Evaporators: liquid overfeed (pumped recirculation 3:1–4:1).',
+                  'Alternativas: tornillo compound con economizador y enfriamiento de aceite por termosifón, o cascada NH₃/CO₂ para reducir la carga de amoníaco. Evaporadores: recirculación por bombas (sobrealimentación 3:1–4:1).'),
+          R744: L('For CO₂ this is a booster system: low-temperature compressors discharge into the medium-temperature suction.',
+                  'Con CO₂ esto es un sistema booster: los compresores de baja descargan en la succión de media temperatura.')
+        }[state.ref] || L('Alternatives: economized scroll/screw (vapor injection) or a cascade with CO₂ in the low stage.',
+                          'Alternativas: scroll/tornillo economizado (inyección de vapor) o cascada con CO₂ en la etapa baja.');
+        out.push({
+          key: 'recTwoStage', cls: 'rec',
+          html: `<strong>${head}:</strong> ${L(`single stage is not viable here (ratio ${c.ratio.toFixed(1)}:1, discharge ${Tt(c.dischF)}). Use two-stage compression with intercooler.`,
+                                               `una sola etapa no es viable aquí (relación ${c.ratio.toFixed(1)}:1, descarga ${Tt(c.dischF)}). Usar compresión en dos etapas con intercooler.`)}`,
+          tipHtml: tipWrap(L('Suggested two-stage design for these conditions', 'Diseño en dos etapas sugerido para estas condiciones'),
+            table([
+              row(L('Intermediate pressure (√ Plow·Phigh)', 'Presión intermedia (√ Pbaja·Palta)'), `${P(pi)} · ${Tt(ti)} sat.`),
+              row(L('Booster stage ratio', 'Relación etapa booster'), `${r1.toFixed(2)} : 1`),
+              row(L('Booster discharge (est.)', 'Descarga booster (est.)'), Tt(d1)),
+              row(L('High stage ratio', 'Relación etapa de alta'), `${r2.toFixed(2)} : 1`),
+              row(L('High stage discharge (est.)', 'Descarga etapa de alta (est.)'), Tt(d2)),
+              row(L('Single stage today', 'Una etapa hoy'), `${c.ratio.toFixed(2)} : 1 · ${Tt(c.dischF)}`)
+            ]) + `<ul>${d2 > 225 ? `<li>${L(`<b>High stage still runs hot (${Tt(d2)}):</b> add thermosyphon oil cooling or water-jacketed heads on that stage.`, `<b>La etapa de alta sigue caliente (${Tt(d2)}):</b> agregar enfriamiento de aceite por termosifón o cabezas con camisa de agua en esa etapa.`)}</li>` : ''}<li>${L('The intercooler desuperheats booster gas and subcools the liquid; its pressure can also serve medium-temperature side loads (processing rooms, glycol chillers).', 'El intercooler desobrecalienta el gas del booster y subenfría el líquido; a su presión también puede alimentar cargas de media temperatura (salas de proceso, chillers de glicol).')}</li><li>${alt}</li><li>${L('Validate: set Application to the intermediate temperature and run each stage separately; both should stay below ~4.5:1 and ~250 °F.', 'Validar: corre cada etapa por separado con la temperatura intermedia; ambas deberían quedar bajo ~4.5:1 y ~250 °F.')}</li></ul>`,
+            L('Geometric-mean intermediate pressure is the classic first estimate; the optimum shifts slightly with the side loads.', 'La presión intermedia por media geométrica es la estimación clásica inicial; el óptimo cambia un poco con las cargas intermedias.')),
+          data: { recommendation: 'two_stage_compression', single_stage_ratio: round1(c.ratio), intermediate_pressure_psig: round1(pi - 14.696), intermediate_saturation_F: round1(ti), booster_ratio: round1(r1), booster_discharge_F: round1(d1), high_stage_ratio: round1(r2), high_stage_discharge_F: round1(d2) }
+        });
+      } else if (!c.trans && c.dischF > 250) {
+        // 2. Hot discharge but ratio still fine for one stage
+        out.push({
+          key: 'recCooling', cls: 'rec',
+          html: `<strong>${head}:</strong> ${L(`the compression ratio (${c.ratio.toFixed(1)}:1) is fine for one stage, but discharge is ${Tt(c.dischF)}: add compressor cooling.`, `la relación (${c.ratio.toFixed(1)}:1) es buena para una etapa, pero la descarga está en ${Tt(c.dischF)}: agregar enfriamiento al compresor.`)}`,
+          tipHtml: tipWrap(L('Cooling options', 'Opciones de enfriamiento'), `<ul>
+            <li>${L('<b>Thermosyphon oil cooling</b> (screws) or <b>water-jacketed heads</b> (reciprocating): the standard for ammonia.', '<b>Enfriamiento de aceite por termosifón</b> (tornillos) o <b>cabezas con camisa de agua</b> (reciprocantes): lo estándar en amoníaco.')}</li>
+            <li>${L('<b>Liquid injection</b> into the compressor, controlled by discharge temperature.', '<b>Inyección de líquido</b> al compresor, controlada por temperatura de descarga.')}</li>
+            <li>${L(`<b>Lower suction superheat</b> at the compressor: going from ${D(c.shF)} to ${D(Math.max(2, c.shF - 5))} gives ${Tt(dischargeF(r, c.evapF + Math.max(2, c.shF - 5), c.ratio))}.`, `<b>Bajar el superheat</b> en el compresor: de ${D(c.shF)} a ${D(Math.max(2, c.shF - 5))} da ${Tt(dischargeF(r, c.evapF + Math.max(2, c.shF - 5), c.ratio))}.`)}</li>
+          </ul>`),
+          data: { recommendation: 'compressor_cooling', discharge_F: round1(c.dischF), ratio: round1(c.ratio) }
+        });
+      }
+
+      // 3. Ammonia in comfort cooling: indirect glycol system, with the penalty computed
+      if (state.mode === 'hvac' && state.ref === 'R717') {
+        const evapI = c.evapF - 8;
+        const lowI = getSatPsia('R717', evapI), ratioI = c.highPsia / lowI, dI = dischargeF(r, evapI + c.shF, ratioI);
+        out.push({
+          key: 'recIndirect', cls: 'rec',
+          html: `<strong>${head}:</strong> ${L('ammonia chiller in a machine room + plate heat exchanger + glycol/water loop to the air handlers.', 'chiller de amoníaco en sala de máquinas + intercambiador de placas + circuito de glicol/agua hacia las manejadoras.')}`,
+          tipHtml: tipWrap(L('Indirect system at these conditions', 'Sistema indirecto en estas condiciones'),
+            table([
+              row(L('Ammonia evaporating (≈8 °F lower for HX approach)', 'Evaporación del amoníaco (≈8 °F más baja por la aproximación)'), `${Tt(evapI)} · ${P(lowI)}`),
+              row(L('Compression ratio', 'Relación de compresión'), `${c.ratio.toFixed(2)} → ${ratioI.toFixed(2)} : 1`),
+              row(L('Discharge (est.)', 'Descarga (est.)'), `${Tt(c.dischF)} → ${Tt(dI)}`),
+              row(L('Energy penalty (rule of thumb)', 'Penalización energética (regla práctica)'), '≈ 10–15 %')
+            ]) + `<ul><li>${L('Ammonia stays in the machine room; only glycol or water reaches occupied spaces. That is the trade-off: safety and food safety for some efficiency.', 'El amoníaco se queda en la sala de máquinas; a los espacios ocupados solo llega glicol o agua. Ese es el intercambio: seguridad e inocuidad a cambio de algo de eficiencia.')}</li><li>${L('Use propylene glycol near food; check concentration and inhibitors once a year.', 'Usar propilenglicol cerca de alimentos; revisar concentración e inhibidores una vez al año.')}</li></ul>`),
+          data: { recommendation: 'indirect_glycol_system', ammonia_evaporating_F: round1(evapI), ratio_direct: round1(c.ratio), ratio_indirect: round1(ratioI), energy_penalty: '10-15 % (rule of thumb)' }
+        });
+      }
+
+      // 4. Suction in vacuum: refrigerant change, listing the ones that stay positive
+      if (c.lowPsia < 14.696) {
+        const opts = Object.keys(refrigerants).filter(k => k !== state.ref && getSatPsia(k, c.evapF) > 14.696 && !(state.mode === 'hvac' && k === 'R717'));
+        out.push({
+          key: 'recVacuum', cls: 'rec',
+          html: `<strong>${head}:</strong> ${L(`${r.name} runs in vacuum at ${Tt(c.evapF)}. Choose a refrigerant that stays above atmospheric pressure.`, `${r.name} trabaja en vacío a ${Tt(c.evapF)}. Elegir un refrigerante que se mantenga sobre la presión atmosférica.`)}`,
+          tipHtml: tipWrap(L(`Suction pressure at ${Tt(c.evapF)} with other refrigerants`, `Presión de succión a ${Tt(c.evapF)} con otros refrigerantes`),
+            table(opts.map(k => row(`${refrigerants[k].name} (${refrigerants[k].safety})`, P(getSatPsia(k, c.evapF))))) +
+            `<ul><li>${L('Drop-in retrofits for R-404A/R-134a in low temperature: R-448A / R-449A (A1).', 'Reemplazos directos de R-404A/R-134a en baja temperatura: R-448A / R-449A (A1).')}</li></ul>`),
+          data: { recommendation: 'refrigerant_change_positive_suction', options: opts.map(k => ({ refrigerant: refrigerants[k].name, suction_psig: round1(getSatPsia(k, c.evapF) - 14.696) })) }
+        });
+      }
+
+      // 5. Very high condensing: better condenser / floating head, with savings computed
+      if (!c.trans && c.condF >= 115) {
+        const alt = [95, 75].map(cf => { const hp = getSatPsia(state.ref, cf), rt = hp / c.lowPsia; return { cf, hp, rt, d: dischargeF(r, c.suctF, rt) }; });
+        out.push({
+          key: 'recHead', cls: 'rec',
+          html: `<strong>${head}:</strong> ${L(`condensing at ${Tt(c.condF)} is costly. Improve heat rejection and let head pressure float.`, `condensar a ${Tt(c.condF)} sale caro. Mejorar el rechazo de calor y dejar flotar la presión de alta.`)}`,
+          tipHtml: tipWrap(L('What a lower condensing temperature gives you', 'Lo que da bajar la temperatura de condensación'),
+            table([row(L('Today', 'Hoy'), `${Tt(c.condF)} · ${c.ratio.toFixed(2)}:1 · ${Tt(c.dischF)}`)].concat(alt.map(a => row(Tt(a.cf), `${P(a.hp)} · ${a.rt.toFixed(2)}:1 · ${Tt(a.d)}`)))) +
+            `<ul><li>${L('<b>Evaporative condenser</b> (rejects heat near wet-bulb) or a larger air-cooled condenser.', '<b>Condensador evaporativo</b> (rechaza calor cerca del bulbo húmedo) o un condensador por aire más grande.')}</li><li>${L('<b>Floating head pressure</b> down to 65–70 °F in cool weather (needs a TXV/EEV that tolerates low pressure drop).', '<b>Presión de alta flotante</b> hasta 65–70 °F con clima fresco (requiere TXV/EEV que tolere poca diferencia de presión).')}</li><li>${L('Rule of thumb: each 1 °F lower condensing saves ≈1.5 % compressor energy (≈2.5 % per K).', 'Regla práctica: cada 1 °F menos de condensación ahorra ≈1.5 % de energía del compresor (≈2.5 % por K).')}</li></ul>`),
+          data: { recommendation: 'lower_condensing_floating_head', condensing_F: c.condF, alternatives: alt.map(a => ({ condensing_F: a.cf, ratio: round1(a.rt), discharge_F: round1(a.d) })) }
+        });
+      }
+
+      // 6. CO2 transcritical in hot conditions: efficiency technologies
+      if (c.trans && c.condF > 95) {
+        const p10 = co2OptimalPsia(c.condF - 10, c.evapF);
+        out.push({
+          key: 'recCo2Hot', cls: 'rec',
+          html: `<strong>${head}:</strong> ${L('hot-climate CO₂: add efficiency technologies to the transcritical system.', 'CO₂ en clima cálido: agregar tecnologías de eficiencia al sistema transcrítico.')}`,
+          tipHtml: tipWrap(L('Options for this gas cooler outlet temperature', 'Opciones para esta temperatura de salida del gas cooler'), `<ul>
+            <li>${L(`<b>Adiabatic gas cooler</b> (pre-cooling pads): ~10 °F lower outlet → optimum pressure ${P(c.highPsia)} → ${P(p10)}.`, `<b>Gas cooler adiabático</b> (paneles de pre-enfriamiento): ~10 °F menos a la salida → presión óptima ${P(c.highPsia)} → ${P(p10)}.`)}</li>
+            <li>${L('<b>Parallel compression</b> of flash gas from the receiver: typically 5–10 % savings.', '<b>Compresión paralela</b> del flash gas del recibidor: típicamente 5–10 % de ahorro.')}</li>
+            <li>${L('<b>Ejectors</b> to recover expansion work; <b>mechanical subcooling</b> after the gas cooler.', '<b>Eyectores</b> para recuperar trabajo de expansión; <b>subenfriamiento mecánico</b> después del gas cooler.')}</li>
+            <li>${L('<b>Heat recovery</b> for hot water or space heating turns high discharge temperature into a benefit.', '<b>Recuperación de calor</b> para agua caliente o calefacción convierte la alta temperatura de descarga en un beneficio.')}</li></ul>`),
+          data: { recommendation: 'co2_hot_climate_efficiency', gas_cooler_outlet_F: c.condF, optimum_pressure_psig: round1(c.highPsia - 14.696), with_adiabatic_minus_10F_psig: round1(p10 - 14.696) }
+        });
+      }
+      return out;
+    }
+
     // Alerts are keyed: while a slider is dragged their text updates in place, and only NEW alerts animate in.
     function renderAlerts(box, list) {
       const t = T();
@@ -1036,20 +1161,29 @@
         el.className = 'alert-box ' + (a.cls || '') + (open ? ' open' : '');
         el.querySelector('.alert-msg').innerHTML = a.html;
         const tipKey = a.tip || a.key;
-        if (el.dataset.tipLang !== state.lang + tipKey) {
-          el.dataset.tipLang = state.lang + tipKey;
+        const sig = a.tipHtml ? state.lang + a.tipHtml : state.lang + tipKey;
+        if (el._tipSig !== sig) {
+          const tipEl = el.querySelector('.tip');
+          if (a.tipHtml && tipEl && el._tipSig && el._tipSig.slice(0, 2) === state.lang) {
+            tipEl.innerHTML = a.tipHtml; // values changed while dragging: refresh content, keep the button
+            el._tipSig = sig;
+            return reorder();
+          }
+          el._tipSig = sig;
           el.querySelectorAll('.tip-btn, .tip').forEach(x => x.remove());
-          const tip = tipHtml(tipKey);
+          const tip = a.tipHtml || tipHtml(tipKey);
           if (tip) {
             const id = 'tip-' + box.id + '-' + tipKey;
             el.insertAdjacentHTML('beforeend', `<button type="button" class="tip-btn" aria-expanded="${open}" aria-controls="${id}">💡 ${t.tipBtn}</button><div class="tip" id="${id}" role="tooltip">${tip}</div>`);
           }
         }
-        if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+        reorder();
+        function reorder() { if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); }
       });
     }
 
 
+    let lastRecs = [];
     // ---------------- Simulator ----------------
     function updateSimulation() {
       const t = T(), c = computeCycle(), r = c.r;
@@ -1111,6 +1245,8 @@
       else if (c.shF > 22) A('shHi', 'warn', t.aShHi);
       if (!c.trans && c.scF < 2) A('scLo', 'warn', t.aScLo);
       if (c.lowPsia < 14.696) A('vac', 'warn', t.aVac(r.name, formatTemp(c.evapF)));
+      lastRecs = recommendations(c);
+      lastRecs.forEach(x => L.push(x));
       A('note-' + state.ref, '', `${t.aNote(r.name)} ${t.notes[state.ref]}`);
       renderAlerts($('techAlerts'), L);
 
@@ -1413,6 +1549,7 @@
           discharge_temperature_estimated: both.temp(c.dischF)
         },
         simulator_alerts: textOf('#techAlerts .alert-msg'),
+        technology_recommendations: lastRecs.length ? lastRecs.map(x => x.data) : 'none needed for these conditions',
         field_readings: hasField ? {
           measured: { suction_pressure: both.press(f.suctPsia), discharge_pressure: both.press(f.discPsia), suction_line_temperature: both.temp(f.suctF), liquid_line_temperature: both.temp(f.liqF), discharge_line_temperature: both.temp(f.dischF) },
           comparison_vs_theory: fieldRows,
