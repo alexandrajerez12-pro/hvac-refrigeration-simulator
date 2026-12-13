@@ -20,6 +20,7 @@
 - Estimated discharge temperature, compression ratio and technical alerts (floodback, flash gas, high discharge, vacuum, two-stage).
 - **Auto-tune**: one click sets ideal condensing, superheat and subcooling targets for comfort, medium temp or frozen, and suggests suitable refrigerants. · Un clic fija las metas ideales según la aplicación.
 - **Copy for AI**: copies the full current state (inputs, results, alerts, field readings) as JSON to the clipboard, ready to paste into an AI assistant with your question. · Copia el estado completo en JSON para preguntarle a una IA.
+- **Animated alerts with “How to handle” tooltips**: market refrigerant per application, what to clean or check, what to track, and typical service life of compressors, heat exchangers, valves and filter driers. Animation can be turned off in *Prepare a client demo* (adds `&anim=0` to the link). · Advertencias animadas con consejos de cómo actuar; la animación se apaga desde *Preparar demo para cliente*.
 - Units: °F / PSIG or °C / bar(g).
 - Single `index.html` file with no dependencies.
 

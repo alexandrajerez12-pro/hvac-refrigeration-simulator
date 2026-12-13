@@ -65,6 +65,34 @@
     .alert-box { margin-top: 10px; padding: 12px; border-radius: 8px; font-size: 0.82rem; line-height: 1.4; background: rgba(56,189,248,0.08); border: 1px solid #0ea5e9; color: #bae6fd; }
     .alert-box.warn { background: rgba(245,158,11,0.12); border-color: #f59e0b; color: #fcd34d; }
     .alert-box.danger { background: rgba(239,68,68,0.15); border-color: #ef4444; color: #fca5a5; }
+    .alert-box { position: relative; }
+    .alert-box:hover, .alert-box.open, .alert-box:focus-within { z-index: 15; }
+    .tip-btn { display: inline-block; margin-top: 8px; background: rgba(15,23,42,0.6); color: inherit; border: 1px solid currentColor; border-radius: 999px; padding: 4px 12px; min-height: 30px; font-size: 0.75rem; font-weight: 700; cursor: pointer; opacity: 0.9; }
+    .tip-btn:hover { opacity: 1; }
+    .tip { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 20; background: #020617; border: 1px solid #38bdf8; border-radius: 10px; padding: 12px 14px; box-shadow: 0 18px 45px rgba(0,0,0,0.6); color: #e2e8f0; font-size: 0.8rem; line-height: 1.45; text-align: left; }
+    .tip::before { content: ""; position: absolute; top: -7px; left: 24px; width: 12px; height: 12px; background: #020617; border-left: 1px solid #38bdf8; border-top: 1px solid #38bdf8; transform: rotate(45deg); }
+    .tip-title { color: #7dd3fc; }
+    .tip ul { margin: 6px 0 0 18px; }
+    .tip li { margin: 5px 0; }
+    .tip li b { color: #f8fafc; }
+    .tip-fine { margin-top: 8px; font-size: 0.7rem; color: #64748b; }
+    .alert-box.open .tip { display: block; }
+    @media (hover: hover) { .alert-box:hover .tip { display: block; } }
+    body.anim .alert-box { animation: alertIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+    body.anim .alert-box.warn { animation: alertIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both, warnShake 0.5s ease 0.5s 1; }
+    body.anim .alert-box.danger { animation: alertIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both, dangerPulse 2.2s ease-in-out 0.5s infinite; }
+    body.anim .alert-box.ok { animation: alertIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both, okGlow 1.4s ease 0.4s 1; }
+    body.anim .tip { animation: tipIn 0.2s ease both; }
+    body.anim .tip-btn { animation: tipBtnPulse 2.4s ease-in-out 1s 2; }
+    @keyframes alertIn { from { opacity: 0; transform: translateX(-16px) scale(0.98); } to { opacity: 1; transform: none; } }
+    @keyframes warnShake { 0%, 100% { transform: none; } 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+    @keyframes dangerPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); } 50% { box-shadow: 0 0 0 3px rgba(239,68,68,0.25), 0 0 20px rgba(239,68,68,0.35); } }
+    @keyframes okGlow { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.5); } 100% { box-shadow: 0 0 0 10px rgba(34,197,94,0); } }
+    @keyframes tipIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+    @keyframes tipBtnPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(56,189,248,0); } 50% { box-shadow: 0 0 0 4px rgba(56,189,248,0.3); } }
+    @media (prefers-reduced-motion: reduce) { body.anim .alert-box, body.anim .tip, body.anim .tip-btn { animation: none !important; } }
+    .check { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 0.88rem; color: #cbd5e1; cursor: pointer; }
+    .check input { width: 20px; height: 20px; accent-color: var(--accent); }
     .alert-box.ok { background: rgba(34,197,94,0.1); border-color: #22c55e; color: #bbf7d0; }
     .svg-wrapper { display: flex; flex-direction: column; justify-content: space-between; }
     svg { width: 100%; height: auto; max-height: 540px; background: #0b1120; border-radius: 10px; border: 1px solid var(--border); }
@@ -351,7 +379,7 @@
       <div class="row">
         <button class="btn ghost" id="rClear" data-i18n="frClear">Clear readings</button>
       </div>
-      <div id="frOut"></div>
+      <div id="frOut"><div id="frTable"></div><div id="frAlerts"></div></div>
     </div>
 
     <!-- Questions log -->
@@ -409,6 +437,7 @@
       <div class="field"><label for="setupSite" data-i18n="setupSite">Client website</label><input type="text" id="setupSite" placeholder="example.com" autocomplete="off" /></div>
       <div class="field" style="margin-top:12px"><label for="setupName" data-i18n="setupName">Company name (optional)</label><input type="text" id="setupName" maxlength="80" autocomplete="off" /></div>
       <div class="field" style="margin-top:12px"><label for="setupLogo" data-i18n="setupLogo">Logo image URL (optional, if the automatic one looks wrong)</label><input type="text" id="setupLogo" placeholder="https://…/logo.png" autocomplete="off" /></div>
+      <label class="check"><input type="checkbox" id="setupAnim" checked /> <span data-i18n="setupAnim">Animated alerts (pulse and slide-in)</span></label>
       <div class="setup-preview">
         <div class="logo-box" id="setupLogoBox"></div>
         <div id="setupPreviewText" style="font-size:0.9rem;color:#cbd5e1"></div>
@@ -530,6 +559,8 @@
         setupSite: "Client website", setupName: "Company name (optional)", setupLogo: "Logo image URL (optional, if the automatic one looks wrong)",
         setupLink: "Demo link to send", setupCopy: "Copy link", setupOpenDemo: "Open demo", setupClose: "Close",
         setupNeed: "Enter a website first.", setupCopied: "Link copied.", setupCopyErr: "Copy blocked: select the link and copy it manually.",
+        tipBtn: "How to handle", tipTitle: "How to handle it", tipFine: "Typical reference values. Always follow the manufacturer's manual and local codes.",
+        setupAnim: "Animated alerts (pulse and slide-in)",
         setupPreview: n => `Landing will say: “This is a demo developed by Ariel Robles for ${n}.”`
       },
       es: {
@@ -635,6 +666,8 @@
         setupSite: "Sitio web del cliente", setupName: "Nombre de la empresa (opcional)", setupLogo: "URL de imagen del logo (opcional, si el automático no se ve bien)",
         setupLink: "Enlace de la demo para enviar", setupCopy: "Copiar enlace", setupOpenDemo: "Abrir demo", setupClose: "Cerrar",
         setupNeed: "Primero escribe un sitio web.", setupCopied: "Enlace copiado.", setupCopyErr: "Copia bloqueada: selecciona el enlace y cópialo a mano.",
+        tipBtn: "Cómo actuar", tipTitle: "Cómo actuar", tipFine: "Valores de referencia típicos. Sigue siempre el manual del fabricante y la normativa local.",
+        setupAnim: "Advertencias animadas (pulso y entrada deslizante)",
         setupPreview: n => `La portada dirá: “This is a demo developed by Ariel Robles for ${n}.”`
       }
     };
@@ -718,12 +751,304 @@
       return { r, evapF, condF, shF, scF, trans, lowPsia, highPsia, ratio, suctF, dischF: dischargeF(r, suctF, ratio), liqF: trans ? condF : condF - scF };
     }
 
-    function addAlert(box, cls, html) {
-      const d = document.createElement('div');
-      d.className = 'alert-box ' + cls;
-      d.innerHTML = html;
-      box.appendChild(d);
+    // ---------------- Alert tips: how to handle each alert ----------------
+    const TIPS_DISCH = {
+      en: [
+        "<b>Act now:</b> lower the compression ratio: clean the condenser, check fans and the head-pressure control setpoint.",
+        "<b>Check:</b> superheat at the compressor inlet, non-condensables (standstill pressure vs. ambient saturation), head/oil cooling and the liquid-injection valve.",
+        "<b>Track:</b> log the discharge line temperature weekly, 6 in (15 cm) from the service valve. A rising trend points to valve wear or condenser fouling.",
+        "<b>Oil:</b> acid test or oil analysis every 6–12 months. Dark or acidic oil: change the oil and the filter drier, then find the cause.",
+        "<b>Service life:</b> reciprocating valve plates typically last 20,000–40,000 h at high discharge temperatures; scroll compressors 10–15 years."
+      ],
+      es: [
+        "<b>Actuar ya:</b> bajar la relación de compresión: limpiar el condensador, revisar ventiladores y el setpoint del control de presión de alta.",
+        "<b>Revisar:</b> superheat a la entrada del compresor, incondensables (presión en reposo vs. saturación a temperatura ambiente), enfriamiento de cabezas/aceite y válvula de inyección de líquido.",
+        "<b>Seguimiento:</b> registrar cada semana la temperatura de la línea de descarga a 6 in (15 cm) de la válvula de servicio. Si sube con el tiempo, indica desgaste de válvulas o condensador sucio.",
+        "<b>Aceite:</b> prueba de acidez o análisis de aceite cada 6–12 meses. Aceite oscuro o ácido: cambiar aceite y filtro deshidratador, y buscar la causa.",
+        "<b>Vida útil:</b> los platos de válvulas de compresores reciprocantes duran típicamente 20 000–40 000 h con descargas altas; compresores scroll 10–15 años."
+      ]
+    };
+    const TIPS = {
+      tune: {
+        en: [
+          "<b>Baseline:</b> record these targets as the equipment's reference and compare monthly readings in “Field readings vs. theory”.",
+          "<b>Condenser / gas cooler coil:</b> clean every 3–6 months (monthly in dusty or coastal sites).",
+          "<b>Evaporator coil and drain pan:</b> clean every 6–12 months; check defrost on medium and low temperature.",
+          "<b>Filter drier:</b> replace whenever the system is opened, or when the temperature drop across it exceeds 2–3 °F (1–2 K).",
+          "<b>Electrical:</b> contactors, capacitors and terminals once a year; vibration checks on large compressors and fans every quarter."
+        ],
+        es: [
+          "<b>Línea base:</b> registra estas metas como referencia del equipo y compara las lecturas mensuales en “Lecturas de campo vs. teoría”.",
+          "<b>Serpentín del condensador / gas cooler:</b> limpiar cada 3–6 meses (mensual en sitios con polvo o costeros).",
+          "<b>Serpentín del evaporador y bandeja de drenaje:</b> limpiar cada 6–12 meses; revisar deshielos en media y baja temperatura.",
+          "<b>Filtro deshidratador:</b> cambiarlo cada vez que se abra el sistema, o si la caída de temperatura a través de él supera 2–3 °F (1–2 K).",
+          "<b>Eléctrico:</b> contactores, capacitores y bornes una vez al año; vibraciones en compresores y ventiladores grandes cada trimestre."
+        ]
+      },
+      nh3Comfort: {
+        en: [
+          "<b>Market:</b> comfort cooling uses R-410A, now moving to R-454B and R-32; large chillers use R-1234ze, R-513A or ammonia chillers in a machine room.",
+          "<b>Design:</b> indirect system: NH₃ chiller + plate heat exchanger + glycol or water loop to the air handlers.",
+          "<b>Safety:</b> machine room with NH₃ detectors (calibrate every 6–12 months or per manufacturer), emergency ventilation, and relief valves replaced every 5 years (IIAR practice).",
+          "<b>Service life:</b> brazed plate exchangers 15–20 years; gasketed plate exchangers need new gaskets every 5–10 years. Check the approach temperature yearly."
+        ],
+        es: [
+          "<b>Mercado:</b> en confort se usa R-410A, que está pasando a R-454B y R-32; chillers grandes usan R-1234ze, R-513A o chillers de amoníaco en sala de máquinas.",
+          "<b>Diseño:</b> sistema indirecto: chiller de NH₃ + intercambiador de placas + circuito de glicol o agua hacia las manejadoras.",
+          "<b>Seguridad:</b> sala de máquinas con detectores de NH₃ (calibrar cada 6–12 meses o según fabricante), ventilación de emergencia y válvulas de alivio reemplazadas cada 5 años (práctica IIAR).",
+          "<b>Vida útil:</b> intercambiadores de placas soldadas 15–20 años; los de placas con empaques requieren empaques nuevos cada 5–10 años. Revisar la temperatura de aproximación cada año."
+        ]
+      },
+      r290Comfort: {
+        en: [
+          "<b>Market:</b> R-290 is growing in monobloc heat pumps, window/portable units and outdoor chillers; larger split systems use R-454B or R-32.",
+          "<b>Safety:</b> respect the charge limit (IEC 60335-2-40), keep ignition sources away, use leak detection and A3-rated tools and trained technicians."
+        ],
+        es: [
+          "<b>Mercado:</b> el R-290 crece en bombas de calor monobloque, equipos de ventana/portátiles y chillers exteriores; los split más grandes usan R-454B o R-32.",
+          "<b>Seguridad:</b> respetar el límite de carga (IEC 60335-2-40), sin fuentes de ignición, con detección de fugas, herramientas aptas para A3 y técnicos capacitados."
+        ]
+      },
+      trans: {
+        en: [
+          "<b>Market:</b> transcritical CO₂ booster is the standard for new supermarkets in Europe and is growing in North America; adiabatic gas coolers and parallel compression keep efficiency in hot climates.",
+          "<b>Check:</b> gas cooler approach (outlet minus ambient) of 4–6 °F (2–3 K) at most; clean the coil if it is higher.",
+          "<b>Check:</b> high-pressure valve (HPV) control, flash-gas bypass valve and a stable receiver pressure.",
+          "<b>Safety:</b> relief valves sized for standstill pressure; check the standstill cooling unit and its backup power.",
+          "<b>Service life:</b> gas cooler 15–20 years (8–12 in coastal or corrosive air); clean every 3–6 months."
+        ],
+        es: [
+          "<b>Mercado:</b> el CO₂ transcrítico booster es el estándar en supermercados nuevos en Europa y crece en Norteamérica; gas coolers adiabáticos y compresión paralela mantienen la eficiencia en climas cálidos.",
+          "<b>Revisar:</b> aproximación del gas cooler (salida menos ambiente) de 4–6 °F (2–3 K) como máximo; si es mayor, limpiar el serpentín.",
+          "<b>Revisar:</b> control de la válvula de alta presión (HPV), válvula de bypass de flash gas y presión estable en el recibidor.",
+          "<b>Seguridad:</b> válvulas de alivio dimensionadas para la presión en reposo; revisar la unidad de enfriamiento en reposo y su respaldo eléctrico.",
+          "<b>Vida útil:</b> gas cooler 15–20 años (8–12 en ambiente costero o corrosivo); limpiar cada 3–6 meses."
+        ]
+      },
+      subcrit: {
+        en: [
+          "<b>Tip:</b> run subcritical as many hours as possible: let the head pressure float down when ambient allows.",
+          "<b>Check:</b> gas cooler fans and VFD, and that the HPV hands over to subcritical control."
+        ],
+        es: [
+          "<b>Consejo:</b> operar subcrítico el mayor número de horas posible: dejar flotar la presión de alta cuando el ambiente lo permita.",
+          "<b>Revisar:</b> ventiladores y variador del gas cooler, y que la HPV pase al control subcrítico."
+        ]
+      },
+      dischHi: {
+        en: ["<b>Design:</b> with a compression ratio above 8–10 (ammonia, frozen) use two-stage compression with intercooler, an economized screw, or an NH₃/CO₂ cascade.", ...TIPS_DISCH.en],
+        es: ["<b>Diseño:</b> con relación de compresión mayor a 8–10 (amoníaco, congelación) usar compresión en dos etapas con intercooler, tornillo economizado o cascada NH₃/CO₂.", ...TIPS_DISCH.es]
+      },
+      dischOver: TIPS_DISCH,
+      dischWarn: TIPS_DISCH,
+      dDisch: TIPS_DISCH,
+      ratio: {
+        en: [
+          "<b>Design:</b> two-stage, economized screw or cascade (NH₃/CO₂) when the ratio exceeds 8–10.",
+          "<b>Check:</b> suction pressure losses (clogged suction filter, undersized line) and head pressure set too high.",
+          "<b>Track:</b> compressor amps and capacity vs. design; volumetric efficiency drops quickly as the ratio rises."
+        ],
+        es: [
+          "<b>Diseño:</b> doble etapa, tornillo economizado o cascada (NH₃/CO₂) cuando la relación supera 8–10.",
+          "<b>Revisar:</b> pérdidas de presión en succión (filtro de succión tapado, línea subdimensionada) y presión de alta demasiado elevada.",
+          "<b>Seguimiento:</b> amperaje y capacidad del compresor vs. diseño; la eficiencia volumétrica cae rápido al subir la relación."
+        ]
+      },
+      shLo: {
+        en: [
+          "<b>Act now:</b> measure superheat at the evaporator outlet with a clamp thermometer and a gauge, not by touch.",
+          "<b>Check:</b> TXV bulb strapped at the 4 or 8 o'clock position and insulated; TXV oversized or set too open; EEV sensor calibration.",
+          "<b>Check:</b> low airflow lets liquid pass: fans, dirty coil, ice build-up.",
+          "<b>Protect:</b> suction accumulator and a working crankcase heater.",
+          "<b>Service life:</b> TXVs 10–15 years; a power head that loses its charge closes the valve."
+        ],
+        es: [
+          "<b>Actuar ya:</b> medir el superheat a la salida del evaporador con termómetro de abrazadera y manómetro, no al tacto.",
+          "<b>Revisar:</b> bulbo de la TXV sujeto en posición de las 4 u 8 del reloj y aislado; TXV sobredimensionada o muy abierta; calibración del sensor de la EEV.",
+          "<b>Revisar:</b> con poco flujo de aire pasa líquido: ventiladores, serpentín sucio, hielo.",
+          "<b>Proteger:</b> acumulador de succión y resistencia de cárter funcionando.",
+          "<b>Vida útil:</b> TXV 10–15 años; si el elemento termostático pierde su carga, la válvula se cierra."
+        ]
+      },
+      shHi: {
+        en: [
+          "<b>Act now:</b> check subcooling. If it is also low, the charge is probably low: find the leak before adding refrigerant.",
+          "<b>Check:</b> filter drier (a temperature drop above 2–3 °F means it is clogged), sight-glass bubbles, solenoid valve and TXV inlet screen.",
+          "<b>Check:</b> TXV power head (lost charge) or EEV opening.",
+          "<b>Track:</b> leak rate and refrigerant added per year (a regulatory record in many countries).",
+          "<b>Service life:</b> replace the filter drier every time the system is opened; a yellow moisture indicator also means replace it."
+        ],
+        es: [
+          "<b>Actuar ya:</b> revisar el subcooling. Si también está bajo, probablemente falta carga: buscar la fuga antes de agregar refrigerante.",
+          "<b>Revisar:</b> filtro deshidratador (una caída de temperatura mayor a 2–3 °F indica que está tapado), burbujas en el visor, válvula solenoide y malla de la TXV.",
+          "<b>Revisar:</b> elemento termostático de la TXV (sin carga) o apertura de la EEV.",
+          "<b>Seguimiento:</b> tasa de fugas y refrigerante agregado por año (registro obligatorio en muchos países).",
+          "<b>Vida útil:</b> cambiar el filtro deshidratador cada vez que se abre el sistema; si el indicador de humedad está amarillo, también."
+        ]
+      },
+      scLo: {
+        en: [
+          "<b>Check:</b> sight-glass bubbles, leak test (electronic detector or soap bubbles) and filter drier pressure drop.",
+          "<b>Check:</b> condenser flooding control and the receiver level.",
+          "<b>Do:</b> charge by subcooling using the manufacturer's chart, not by sight glass alone; on systems with a receiver use the receiver level."
+        ],
+        es: [
+          "<b>Revisar:</b> burbujas en el visor, prueba de fugas (detector electrónico o burbujas de jabón) y caída de presión del filtro.",
+          "<b>Revisar:</b> control de inundación del condensador y nivel del recibidor.",
+          "<b>Hacer:</b> cargar por subcooling según la tabla del fabricante, no solo por el visor; en sistemas con recibidor usar su nivel."
+        ]
+      },
+      vac: {
+        en: [
+          "<b>Check:</b> leak test with nitrogen and a standing pressure test; watch the moisture indicator. In industrial ammonia use an automatic air purger.",
+          "<b>Do:</b> evacuate to 500 microns after any opening.",
+          "<b>Market:</b> low-temperature R-134a has been replaced by R-448A/R-449A or CO₂."
+        ],
+        es: [
+          "<b>Revisar:</b> prueba de fugas con nitrógeno y prueba de presión sostenida; vigilar el indicador de humedad. En amoníaco industrial usar purgador automático de aire.",
+          "<b>Hacer:</b> vacío a 500 micrones después de cualquier apertura.",
+          "<b>Mercado:</b> el R-134a en baja temperatura ha sido reemplazado por R-448A/R-449A o CO₂."
+        ]
+      },
+      "note-R410A": {
+        en: ["<b>Market:</b> being phased down for new equipment in the US (AIM Act, from 2025) and the EU; R-454B and R-32 replace it. Existing units are still serviced with R-410A."],
+        es: ["<b>Mercado:</b> en retirada para equipos nuevos en EE. UU. (AIM Act, desde 2025) y la UE; lo reemplazan R-454B y R-32. Los equipos existentes se siguen atendiendo con R-410A."]
+      },
+      "note-R134a": {
+        en: ["<b>Market:</b> chillers are moving to R-1234ze and R-513A; medium temperature to R-513A or R-450A."],
+        es: ["<b>Mercado:</b> los chillers migran a R-1234ze y R-513A; la media temperatura a R-513A o R-450A."]
+      },
+      "note-R404A": {
+        en: ["<b>Market:</b> banned in new stationary equipment in the EU since 2020 (GWP above 2500); replaced by R-448A/R-449A, CO₂ or R-290."],
+        es: ["<b>Mercado:</b> prohibido en equipos estacionarios nuevos en la UE desde 2020 (GWP mayor a 2500); lo reemplazan R-448A/R-449A, CO₂ o R-290."]
+      },
+      "note-R290": {
+        en: ["<b>Market:</b> growing fast in self-contained display cases, heat pumps and small chillers thanks to its very low GWP (3)."],
+        es: ["<b>Mercado:</b> crece rápido en vitrinas autocontenidas, bombas de calor y chillers pequeños por su GWP muy bajo (3)."]
+      },
+      "note-R717": {
+        en: [
+          "<b>Market:</b> the industrial standard in food & beverage and cold storage; the trend is low-charge packaged NH₃ and NH₃/CO₂ cascades.",
+          "<b>Maintenance:</b> drain oil from low points regularly (oil does not mix with ammonia), purge non-condensables, replace relief valves every 5 years and calibrate detectors.",
+          "<b>Service life:</b> industrial screw compressors usually need a bearing overhaul every 40,000–60,000 h."
+        ],
+        es: [
+          "<b>Mercado:</b> el estándar industrial en alimentos y bebidas y en almacenes frigoríficos; la tendencia son paquetes de NH₃ de baja carga y cascadas NH₃/CO₂.",
+          "<b>Mantenimiento:</b> drenar aceite de los puntos bajos con frecuencia (el aceite no se mezcla con el amoníaco), purgar incondensables, cambiar válvulas de alivio cada 5 años y calibrar detectores.",
+          "<b>Vida útil:</b> los compresores de tornillo industriales suelen requerir reparación de rodamientos cada 40 000–60 000 h."
+        ]
+      },
+      "note-R744": {
+        en: ["<b>Market:</b> booster systems in supermarkets, cascades in industry, and heat recovery for hot water. Plan for high-pressure-rated components and trained technicians."],
+        es: ["<b>Mercado:</b> sistemas booster en supermercados, cascadas en la industria y recuperación de calor para agua caliente. Requiere componentes para alta presión y técnicos capacitados."]
+      },
+      dLowCharge: {
+        en: [
+          "<b>Do:</b> look for the leak. Start with flare joints, valve stems, Schrader cores and the evaporator coil (formicary corrosion).",
+          "<b>Check:</b> filter drier pressure drop, sight glass and solenoid valve.",
+          "<b>Don't just top up:</b> repair, evacuate and weigh in the charge. Keep a leak log."
+        ],
+        es: [
+          "<b>Hacer:</b> buscar la fuga. Empezar por conexiones flare, vástagos de válvulas, núcleos Schrader y el serpentín del evaporador (corrosión hormiguero).",
+          "<b>Revisar:</b> caída de presión del filtro deshidratador, visor y válvula solenoide.",
+          "<b>No solo rellenar:</b> reparar, hacer vacío y cargar por peso. Llevar un registro de fugas."
+        ]
+      },
+      dLowLoad: {
+        en: [
+          "<b>Clean:</b> evaporator coil; check fans and belts.",
+          "<b>Replace:</b> air-handler filters every 1–3 months.",
+          "<b>Check:</b> defrost cycle (medium and low temperature) and glycol/water flow: strainer, pump and pressure drop across the exchanger."
+        ],
+        es: [
+          "<b>Limpiar:</b> serpentín del evaporador; revisar ventiladores y bandas.",
+          "<b>Cambiar:</b> filtros de las manejadoras cada 1–3 meses.",
+          "<b>Revisar:</b> ciclo de deshielo (media y baja temperatura) y caudal de glicol/agua: filtro tipo Y, bomba y caída de presión en el intercambiador."
+        ]
+      },
+      dOvercharge: {
+        en: ["<b>Do:</b> recover the excess and charge to the subcooling target.", "<b>Check:</b> the condenser flooding valve setting, which can back liquid up into the condenser."],
+        es: ["<b>Hacer:</b> recuperar el exceso y cargar a la meta de subcooling.", "<b>Revisar:</b> el ajuste de la válvula de inundación del condensador, que puede acumular líquido en él."]
+      },
+      dCondAir: {
+        en: [
+          "<b>Clean:</b> condenser coil from the inside out with coil cleaner; check fan rotation and motors.",
+          "<b>Water-cooled:</b> clean the tubes (scale) yearly and keep cooling-tower water treatment up to date.",
+          "<b>Non-condensables:</b> compare standstill pressure with the saturation pressure at ambient; purge them (automatic purger in ammonia)."
+        ],
+        es: [
+          "<b>Limpiar:</b> serpentín del condensador de adentro hacia afuera con limpiador; revisar giro y motores de los ventiladores.",
+          "<b>Enfriado por agua:</b> limpiar los tubos (incrustaciones) cada año y mantener al día el tratamiento del agua de la torre.",
+          "<b>Incondensables:</b> comparar la presión en reposo con la de saturación a temperatura ambiente; purgarlos (purgador automático en amoníaco)."
+        ]
+      },
+      dLowHead: {
+        en: ["<b>Check:</b> head-pressure control in cold weather (fan cycling, VFD, flooding valve), refrigerant charge and compressor valves."],
+        es: ["<b>Revisar:</b> control de presión de alta con clima frío (ciclado de ventiladores, variador, válvula de inundación), carga de refrigerante y válvulas del compresor."]
+      },
+      dComp: {
+        en: [
+          "<b>Test:</b> pump-down test; compare amps with the rated load amps (RLA); look for broken valve plates or reeds and an open internal relief. On three-phase scrolls check for reverse rotation.",
+          "<b>Plan:</b> vibration and oil analysis help predict a compressor rebuild or replacement before it fails."
+        ],
+        es: [
+          "<b>Probar:</b> prueba de pump-down; comparar amperaje con el RLA; buscar platos o lengüetas de válvula rotos y alivio interno abierto. En scroll trifásico, revisar giro invertido.",
+          "<b>Planificar:</b> el análisis de vibraciones y de aceite ayuda a anticipar la reparación o el cambio del compresor antes de que falle."
+        ]
+      },
+      dHighSuct: {
+        en: ["<b>Check:</b> heat load (doors open, warm product loaded), TXV overfeeding (loose bulb), hot-gas bypass stuck open and compressor unloaders."],
+        es: ["<b>Revisar:</b> carga térmica (puertas abiertas, producto caliente), TXV sobrealimentando (bulbo suelto), bypass de gas caliente abierto y descargadores del compresor."]
+      },
+      frOk: {
+        en: ["<b>Keep it as a baseline:</b> repeat the same readings every month and watch the trend; small drifts show up long before a failure."],
+        es: ["<b>Guárdalo como línea base:</b> repite las mismas lecturas cada mes y observa la tendencia; las pequeñas desviaciones aparecen mucho antes de una falla."]
+      }
+    };
+
+    function tipHtml(key) {
+      const tp = TIPS[key];
+      if (!tp) return '';
+      const t = T();
+      return `<b class="tip-title">${t.tipTitle}</b><ul>${tp[state.lang].map(i => `<li>${i}</li>`).join('')}</ul><div class="tip-fine">${t.tipFine}</div>`;
     }
+
+    // Alerts are keyed: while a slider is dragged their text updates in place, and only NEW alerts animate in.
+    function renderAlerts(box, list) {
+      const t = T();
+      const keep = new Set(list.map(a => a.key));
+      [...box.children].forEach(el => { if (!keep.has(el.dataset.key)) el.remove(); });
+      list.forEach((a, i) => {
+        let el = [...box.children].find(x => x.dataset.key === a.key);
+        if (!el) {
+          el = document.createElement('div');
+          el.dataset.key = a.key;
+          el.style.setProperty('--i', i);
+          el.innerHTML = '<div class="alert-msg"></div>';
+          el.addEventListener('click', e => {
+            const b = e.target.closest('.tip-btn');
+            if (!b) return;
+            const open = el.classList.toggle('open');
+            b.setAttribute('aria-expanded', open);
+          });
+        }
+        const open = el.classList.contains('open');
+        el.className = 'alert-box ' + (a.cls || '') + (open ? ' open' : '');
+        el.querySelector('.alert-msg').innerHTML = a.html;
+        const tipKey = a.tip || a.key;
+        if (el.dataset.tipLang !== state.lang + tipKey) {
+          el.dataset.tipLang = state.lang + tipKey;
+          el.querySelectorAll('.tip-btn, .tip').forEach(x => x.remove());
+          const tip = tipHtml(tipKey);
+          if (tip) {
+            const id = 'tip-' + box.id + '-' + tipKey;
+            el.insertAdjacentHTML('beforeend', `<button type="button" class="tip-btn" aria-expanded="${open}" aria-controls="${id}">💡 ${t.tipBtn}</button><div class="tip" id="${id}" role="tooltip">${tip}</div>`);
+          }
+        }
+        if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+      });
+    }
+
 
     // ---------------- Simulator ----------------
     function updateSimulation() {
@@ -771,21 +1096,23 @@
       const speed = Math.min(2.5, 0.5 + c.ratio * 0.12);
       document.querySelectorAll('.flow-line').forEach(el => el.style.animationDuration = `${speed}s`);
 
-      const box = $('techAlerts');
-      box.innerHTML = '';
-      if (state.mode === 'hvac' && state.ref === 'R717') addAlert(box, 'danger', t.aNh3Comfort);
-      if (state.mode === 'hvac' && state.ref === 'R290') addAlert(box, 'warn', t.aR290Comfort);
-      if (c.trans) addAlert(box, 'danger', t.aTrans(r.name, formatTemp(r.critF), formatPress(c.highPsia)));
-      else if (state.ref === 'R744') addAlert(box, 'warn', t.aSubcrit(formatTemp(c.condF), formatTemp(r.critF)));
-      if (c.dischF > 275) addAlert(box, 'danger', t.aDischHi(formatTemp(c.dischF), r.name, state.mode.toUpperCase()));
-      else if (c.dischF > 225) addAlert(box, 'danger', t.aDischOver(formatTemp(c.dischF)));
-      else if (c.dischF > 205) addAlert(box, 'warn', t.aDischWarn(formatTemp(c.dischF)));
-      if (c.ratio > 10) addAlert(box, 'warn', t.aRatio(c.ratio.toFixed(1)));
-      if (c.shF < 4) addAlert(box, 'warn', t.aShLo);
-      else if (c.shF > 22) addAlert(box, 'warn', t.aShHi);
-      if (!c.trans && c.scF < 2) addAlert(box, 'warn', t.aScLo);
-      if (c.lowPsia < 14.696) addAlert(box, 'warn', t.aVac(r.name, formatTemp(c.evapF)));
-      addAlert(box, '', `${t.aNote(r.name)} ${t.notes[state.ref]}`);
+      const L = [];
+      const A = (key, cls, html) => L.push({ key, cls, html });
+      if (lastTune && lastTune.sig === tuneSig()) L.push({ key: 'tune', cls: 'ok', html: lastTune.build() });
+      if (state.mode === 'hvac' && state.ref === 'R717') A('nh3Comfort', 'danger', t.aNh3Comfort);
+      if (state.mode === 'hvac' && state.ref === 'R290') A('r290Comfort', 'warn', t.aR290Comfort);
+      if (c.trans) A('trans', 'danger', t.aTrans(r.name, formatTemp(r.critF), formatPress(c.highPsia)));
+      else if (state.ref === 'R744') A('subcrit', 'warn', t.aSubcrit(formatTemp(c.condF), formatTemp(r.critF)));
+      if (c.dischF > 275) A('dischHi', 'danger', t.aDischHi(formatTemp(c.dischF), r.name, state.mode.toUpperCase()));
+      else if (c.dischF > 225) A('dischOver', 'danger', t.aDischOver(formatTemp(c.dischF)));
+      else if (c.dischF > 205) A('dischWarn', 'warn', t.aDischWarn(formatTemp(c.dischF)));
+      if (c.ratio > 10) A('ratio', 'warn', t.aRatio(c.ratio.toFixed(1)));
+      if (c.shF < 4) A('shLo', 'warn', t.aShLo);
+      else if (c.shF > 22) A('shHi', 'warn', t.aShHi);
+      if (!c.trans && c.scF < 2) A('scLo', 'warn', t.aScLo);
+      if (c.lowPsia < 14.696) A('vac', 'warn', t.aVac(r.name, formatTemp(c.evapF)));
+      A('note-' + state.ref, '', `${t.aNote(r.name)} ${t.notes[state.ref]}`);
+      renderAlerts($('techAlerts'), L);
 
       updateReadings();
     }
@@ -804,9 +1131,8 @@
     }
 
     function updateReadings() {
-      const t = T(), c = computeCycle(), out = $('frOut'), f = readFieldValues();
-      out.innerHTML = '';
-      if (f.suctPsia === null && f.discPsia === null) { addAlert(out, '', t.frEmpty); return; }
+      const t = T(), c = computeCycle(), f = readFieldValues();
+      if (f.suctPsia === null && f.discPsia === null) { $('frTable').innerHTML = ''; renderAlerts($('frAlerts'), [{ key: 'frEmpty', cls: '', html: t.frEmpty }]); return; }
 
       const rows = [];
       const fEvap = f.suctPsia !== null ? getSatTempF(state.ref, f.suctPsia) : null;
@@ -835,7 +1161,7 @@
       table.className = 'cmp';
       table.innerHTML = `<thead><tr><th>${t.thParam}</th><th>${t.thTheory}</th><th>${t.thField}</th><th>${t.thDiff}</th></tr></thead><tbody>` +
         rows.map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="${r[4]}">${esc(r[3])}</td></tr>`).join('') + '</tbody>';
-      out.appendChild(table);
+      $('frTable').replaceChildren(table);
 
       // Diagnosis
       const lowSuct = fEvap !== null && fEvap < c.evapF - 5;
@@ -844,20 +1170,20 @@
       const highHead = headDelta !== null && (c.trans ? headDelta > 0.12 : headDelta > 8);
       const lowHead = headDelta !== null && (c.trans ? headDelta < -0.12 : headDelta < -8);
       const msgs = [];
-      if (c.trans) msgs.push(['', t.dTrans]);
-      if (lowSuct && fSh !== null && fSh > c.shF + 6) msgs.push(['warn', t.dLowCharge]);
-      else if (lowSuct) msgs.push(['warn', t.dLowLoad]);
-      if (highSuct && lowHead) msgs.push(['danger', t.dComp]);
+      if (c.trans) msgs.push(['', t.dTrans, 'dTrans']);
+      if (lowSuct && fSh !== null && fSh > c.shF + 6) msgs.push(['warn', t.dLowCharge, 'dLowCharge']);
+      else if (lowSuct) msgs.push(['warn', t.dLowLoad, 'dLowLoad']);
+      if (highSuct && lowHead) msgs.push(['danger', t.dComp, 'dComp']);
       else {
-        if (highSuct) msgs.push(['warn', t.dHighSuct]);
-        if (lowHead) msgs.push(['warn', t.dLowHead]);
+        if (highSuct) msgs.push(['warn', t.dHighSuct, 'dHighSuct']);
+        if (lowHead) msgs.push(['warn', t.dLowHead, 'dLowHead']);
       }
-      if (highHead && fSc !== null && fSc > c.scF + 5) msgs.push(['warn', t.dOvercharge]);
-      else if (highHead) msgs.push(['warn', t.dCondAir]);
-      if (f.dischF !== null && f.dischF > 225) msgs.push(['danger', t.dDisch]);
+      if (highHead && fSc !== null && fSc > c.scF + 5) msgs.push(['warn', t.dOvercharge, 'dOvercharge']);
+      else if (highHead) msgs.push(['warn', t.dCondAir, 'dCondAir']);
+      if (f.dischF !== null && f.dischF > 225) msgs.push(['danger', t.dDisch, 'dDisch']);
       const anyBad = rows.some(r => r[4] === 'bad');
-      if (!anyBad && msgs.every(m => m[0] === '')) msgs.push(['ok', t.frOk]);
-      msgs.forEach(m => addAlert(out, m[0], m[1]));
+      if (!anyBad && msgs.every(m => m[0] === '')) msgs.push(['ok', t.frOk, 'frOk']);
+      renderAlerts($('frAlerts'), msgs.map(m => ({ key: m[2], cls: m[0], html: m[1] })));
     }
     function devP(th, fv) {
       const d = fv - th;
@@ -1030,20 +1356,25 @@
       medium: { condF: 100, shF: 7,  scF: 8,  refs: ['R744', 'R290', 'R134a', 'R717'] },
       frozen: { condF: 95,  shF: 5,  scF: 10, refs: ['R744', 'R717', 'R404A'] }
     };
+    let lastTune = null;
+    const tuneSig = () => [state.mode, state.ref, condSlider.value, shSlider.value, scSlider.value].join('|');
     function autoTune() {
       const t = T(), p = TUNE[state.mode];
       condSlider.value = state.ref === 'R744' ? 80 : p.condF;
       shSlider.value = p.shF;
       scSlider.value = p.scF;
+      const mode = state.mode, ref = state.ref;
+      lastTune = {
+        sig: tuneSig(),
+        build: () => {
+          const t = T();
+          const refs = p.refs.map(k => refrigerants[k].name).join(', ');
+          const notRec = p.refs.includes(ref) ? '' : `<br> ⚠️ ${t.tuneNotRec(refrigerants[ref].name)}`;
+          return `${t.tuneApplied(t.appNames[mode], formatTemp(+condSlider.value), formatDelta(p.shF), formatDelta(p.scF))}<br> ${t.tuneWhy[mode]}${ref === 'R744' ? '<br> ' + t.tuneCo2 : ''}<br> <em>${t.tuneRefs} ${refs}.</em>${notRec}`;
+        }
+      };
+      $('techAlerts').innerHTML = '';
       updateSimulation();
-      const box = $('techAlerts');
-      const refs = p.refs.map(k => refrigerants[k].name).join(', ');
-      const notRec = p.refs.includes(state.ref) ? '' : `<br> ⚠️ ${t.tuneNotRec(refrigerants[state.ref].name)}`;
-      const html = `${t.tuneApplied(t.appNames[state.mode], formatTemp(+condSlider.value), formatDelta(p.shF), formatDelta(p.scF))}<br> ${t.tuneWhy[state.mode]}${state.ref === 'R744' ? '<br> ' + t.tuneCo2 : ''}<br> <em>${t.tuneRefs} ${refs}.</em>${notRec}`;
-      const d = document.createElement('div');
-      d.className = 'alert-box ok';
-      d.innerHTML = html;
-      box.prepend(d);
     }
 
     // ---------------- Copy for AI ----------------
@@ -1081,11 +1412,11 @@
           liquid_line_temperature: both.temp(c.liqF),
           discharge_temperature_estimated: both.temp(c.dischF)
         },
-        simulator_alerts: textOf('#techAlerts .alert-box'),
+        simulator_alerts: textOf('#techAlerts .alert-msg'),
         field_readings: hasField ? {
           measured: { suction_pressure: both.press(f.suctPsia), discharge_pressure: both.press(f.discPsia), suction_line_temperature: both.temp(f.suctF), liquid_line_temperature: both.temp(f.liqF), discharge_line_temperature: both.temp(f.dischF) },
           comparison_vs_theory: fieldRows,
-          diagnosis_hints: textOf('#frOut .alert-box')
+          diagnosis_hints: textOf('#frAlerts .alert-msg')
         } : "none entered",
         model_notes: "Saturation pressures interpolated from P-T tables; discharge temperature is an ideal-gas estimate with 70% isentropic efficiency; CO2 transcritical high pressure from an optimum gas-cooler pressure correlation."
       };
@@ -1188,6 +1519,7 @@
       u.searchParams.set('for', c.domain);
       if ($('setupName').value.trim()) u.searchParams.set('name', c.name);
       if (c.logo) u.searchParams.set('logo', c.logo);
+      if (!$('setupAnim').checked) u.searchParams.set('anim', '0');
       return u.toString();
     }
     function updateSetup() {
@@ -1216,6 +1548,19 @@
       location.href = link;
     });
     if (location.hash === '#setup') openSetup();
+
+    // Alert animation on/off: ?anim=0 in a demo link wins, then the presenter's saved choice, default on
+    const animParam = params.get('anim');
+    const animOn = animParam !== null ? animParam !== '0' : store.get('sim.anim') !== '0';
+    document.body.classList.toggle('anim', animOn);
+    $('setupAnim').checked = animOn;
+    $('setupAnim').addEventListener('change', () => {
+      document.body.classList.toggle('anim', $('setupAnim').checked);
+      store.set('sim.anim', $('setupAnim').checked ? '1' : '0');
+      $('techAlerts').innerHTML = '';
+      updateSimulation();
+      updateSetup();
+    });
     // Inside claude.ai the page cannot load remote logos or read ?for= links: hide the demo setup there
     if (window.claude) $('openSetup').hidden = true;
 
