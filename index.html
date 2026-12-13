@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Interactivo del Ciclo de Refrigeración y HVAC</title>
+  <meta name="claude:search" content="Bilingual (English/Spanish) interactive vapor-compression refrigeration cycle simulator for HVAC, medium temperature and frozen applications. Pick a refrigerant (R-410A, R-134a, R-404A, propane, ammonia, CO₂), move condensing, superheat and subcooling sliders, compare field readings against theory to spot anomalies, and log technical questions. Dark animated diagram with compressor, condenser, expansion valve and evaporator." />
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --panel-bg: #1e293b;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg-dark); color: var(--text-main); padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: clip; }
+    .container { max-width: 1200px; width: 100%; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; }
+    .lower { max-width: 1200px; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
+    @media (max-width: 900px) { .container, .lower { grid-template-columns: minmax(0, 1fr); } }
+    header { max-width: 1200px; width: 100%; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
+    header h1 { font-size: 1.5rem; color: var(--accent); }
+    header p { font-size: 0.9rem; color: var(--text-muted); }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .lang { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .lang button { background: #0f172a; color: var(--text-muted); border: 0; padding: 8px 14px; min-height: 40px; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+    .lang button.active { background: rgba(56,189,248,0.18); color: var(--accent); }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .card { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    .card h2 { font-size: 1.1rem; color: var(--accent); margin-bottom: 6px; }
+    .card .lead { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45; }
+
+    /* Executive intro */
+    .intro { max-width: 1200px; width: 100%; margin-bottom: 20px; background: linear-gradient(135deg, #0c4a6e 0%, #1e293b 70%); border: 1px solid #0369a1; border-radius: 12px; padding: 20px 22px; }
+    .intro summary { cursor: pointer; font-size: 1.15rem; font-weight: 700; color: #e0f2fe; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+    .intro summary::-webkit-details-marker { display: none; }
+    .intro summary .toggle-hint { font-size: 0.8rem; font-weight: 600; color: #7dd3fc; }
+    .intro .lead { font-size: 1rem; color: #e0f2fe; margin: 10px 0 16px; line-height: 1.5; max-width: 75ch; }
+    .pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 900px) { .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .pillars { grid-template-columns: minmax(0, 1fr); } }
+    .pillar { background: rgba(15,23,42,0.55); border-radius: 10px; padding: 14px; }
+    .pillar b { display: block; color: #7dd3fc; margin-bottom: 6px; font-size: 0.95rem; }
+    .pillar span { font-size: 0.85rem; color: #cbd5e1; line-height: 1.45; }
+    .intro .fine { font-size: 0.75rem; color: #94a3b8; margin-top: 14px; }
+
+    .control-group { margin-bottom: 18px; }
+    .control-group label { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; color: #cbd5e1; }
+    .mode-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mode-btn { background: #0f172a; border: 1px solid var(--border); color: var(--text-muted); padding: 10px 6px; min-height: 44px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: all 0.2s; text-align: center; }
+    .mode-btn:hover { border-color: var(--accent); color: var(--text-main); }
+    .mode-btn.active { background: rgba(56,189,248,0.15); border-color: var(--accent); color: var(--accent); }
+    select, input[type="number"], input[type="text"], textarea { width: 100%; padding: 10px; background: #0f172a; color: var(--text-main); border: 1px solid var(--border); border-radius: 8px; font-size: 16px; outline: none; }
+    textarea { resize: vertical; min-height: 90px; font-family: inherit; }
+    select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    input[type="range"]:disabled { opacity: 0.35; cursor: not-allowed; }
+    .hint { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 15px; }
+    .metric-box { background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid var(--border); }
+    .metric-title { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .metric-value { font-size: 1.15rem; font-weight: 700; margin-top: 4px; color: var(--text-main); }
+    .metric-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+    .alert-box { margin-top: 10px; padding: 12px; border-radius: 8px; font-size: 0.82rem; line-height: 1.4; background: rgba(56,189,248,0.08); border: 1px solid #0ea5e9; color: #bae6fd; }
+    .alert-box.warn { background: rgba(245,158,11,0.12); border-color: #f59e0b; color: #fcd34d; }
+    .alert-box.danger { background: rgba(239,68,68,0.15); border-color: #ef4444; color: #fca5a5; }
+    .alert-box.ok { background: rgba(34,197,94,0.1); border-color: #22c55e; color: #bbf7d0; }
+    .svg-wrapper { display: flex; flex-direction: column; justify-content: space-between; }
+    svg { width: 100%; height: auto; max-height: 540px; background: #0b1120; border-radius: 10px; border: 1px solid var(--border); }
+    .legend { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 15px; font-size: 0.8rem; color: var(--text-muted); justify-content: center; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .disclaimer { margin-top: 12px; font-size: 0.72rem; color: var(--text-muted); text-align: center; }
+    .flow-line { stroke-dasharray: 10, 10; animation: flowAnim 1s linear infinite; }
+    @keyframes flowAnim { to { stroke-dashoffset: -20; } }
+    @media (prefers-reduced-motion: reduce) { .flow-line { animation: none; } }
+    .comp-label { font-size: 13px; font-weight: 700; fill: #f8fafc; }
+    .comp-sub { font-size: 11px; fill: #94a3b8; }
+    .temp-badge { font-size: 12px; font-weight: 700; }
+
+    .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 6px; }
+    .tools .btn { width: 100%; padding: 10px 8px; font-size: 0.82rem; }
+    #aiFallback { display: none; margin-top: 10px; min-height: 160px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+    /* Field readings */
+    .read-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 520px) { .read-grid { grid-template-columns: minmax(0, 1fr); } }
+    .field label { display: block; font-size: 0.8rem; font-weight: 600; color: #cbd5e1; margin-bottom: 5px; }
+    .field .unit { color: var(--text-muted); font-weight: 400; }
+    .cmp { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.85rem; }
+    .cmp th, .cmp td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
+    .cmp th { color: var(--text-muted); font-weight: 600; font-size: 0.75rem; }
+    .cmp td.bad { color: #fca5a5; font-weight: 700; }
+    .cmp td.good { color: #86efac; }
+    .btn { background: var(--accent); color: #0f172a; border: 0; border-radius: 8px; padding: 10px 16px; min-height: 44px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+
+    /* Questions */
+    .q-list { list-style: none; margin-top: 16px; display: grid; gap: 10px; max-height: 520px; overflow-y: auto; }
+    .q-item { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .q-item.done { opacity: 0.65; }
+    .q-meta { font-size: 0.72rem; color: var(--text-muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .q-text { margin: 6px 0; font-size: 0.92rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .q-ctx { font-size: 0.74rem; color: #7dd3fc; }
+    .q-item .btn { min-height: 36px; padding: 6px 12px; font-size: 0.78rem; margin-top: 8px; }
+    .status { font-size: 0.82rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1 data-i18n="title">Thermodynamic Simulator: HVAC, Medium Temp and Frozen</h1>
+      <p data-i18n="subtitle">Desuperheating, subcooling and operating pressures, visualized</p>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language">
+        <button id="langEn" data-lang="en">EN</button>
+        <button id="langEs" data-lang="es">ES</button>
+      </div>
+      <button class="mode-btn" id="unitToggle" style="padding: 8px 14px;">°F / PSIG</button>
+    </div>
+  </header>
+
+  <!-- Executive overview -->
+  <details class="intro" id="intro" open>
+    <summary><span data-i18n="introTitle">What this simulator is for</span><span class="toggle-hint" id="introHint">Hide</span></summary>
+    <p class="lead" data-i18n="introLead">A shared, visual reference of how a refrigeration system should behave, so operators, technicians, engineers and managers discuss the same numbers with the same language.</p>
+    <div class="pillars">
+      <div class="pillar"><b data-i18n="p1t">1 · Overview</b><span data-i18n="p1d">Introduce the refrigeration cycle in minutes: what each component does and how pressure and temperature move together, without prior thermodynamics.</span></div>
+      <div class="pillar"><b data-i18n="p2t">2 · Validate with plant teams</b><span data-i18n="p2d">Set your operating conditions and confirm with the floor team whether the expected pressures and temperatures match how the equipment actually runs.</span></div>
+      <div class="pillar"><b data-i18n="p3t">3 · Spot anomalies</b><span data-i18n="p3d">Enter field readings. Deviations from theory are highlighted with the most likely causes, turning gut feeling into evidence.</span></div>
+      <div class="pillar"><b data-i18n="p4t">4 · Log technical questions</b><span data-i18n="p4d">Record questions with the exact conditions attached, so engineering can answer them and the team builds a shared knowledge base.</span></div>
+    </div>
+    <p class="fine" data-i18n="introFine">Values are theoretical references for training and discussion. They do not replace manufacturer data or a qualified technician's diagnosis.</p>
+  </details>
+
+  <div class="container">
+    <!-- Controls -->
+    <div class="card">
+      <div class="control-group">
+        <label data-i18n="lblMode">1. Application</label>
+        <div class="mode-buttons">
+          <button class="mode-btn active" data-mode="hvac"><span data-i18n="mHvac">HVAC</span><br><small data-i18n="mHvacS">Comfort</small></button>
+          <button class="mode-btn" data-mode="medium"><span data-i18n="mMed">Refrigeration</span><br><small data-i18n="mMedS">Medium temp</small></button>
+          <button class="mode-btn" data-mode="frozen"><span data-i18n="mFro">Frozen</span><br><small data-i18n="mFroS">Freezing</small></button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label for="refrigerantSelect" data-i18n="lblRef">2. Refrigerant</label>
+        <select id="refrigerantSelect">
+          <option value="R410A" selected data-i18n="oR410A">R-410A (Residential / Commercial HVAC)</option>
+          <option value="R134a" data-i18n="oR134a">R-134a (Chillers / Medium temp)</option>
+          <option value="R404A" data-i18n="oR404A">R-404A (Commercial / Frozen)</option>
+          <option value="R290" data-i18n="oR290">R-290 (Propane - Hydrocarbon)</option>
+          <option value="R717" data-i18n="oR717">R-717 (Ammonia - Industrial)</option>
+          <option value="R744" data-i18n="oR744">R-744 (CO₂ - Transcritical / Subcritical)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="condTempSlider">
+          <span id="condLabel">Saturated condensing temp.</span>
+          <span id="condTempVal">105 °F</span>
+        </label>
+        <input type="range" id="condTempSlider" min="65" max="125" value="105" />
+        <div class="hint" id="condHint"></div>
+      </div>
+
+      <div class="control-group">
+        <label for="shSlider">
+          <span data-i18n="lblSh">Superheat</span>
+          <span id="shVal">10 °F</span>
+        </label>
+        <input type="range" id="shSlider" min="0" max="30" value="10" />
+      </div>
+
+      <div class="control-group">
+        <label for="scSlider">
+          <span data-i18n="lblSc">Subcooling</span>
+          <span id="scVal">8 °F</span>
+        </label>
+        <input type="range" id="scSlider" min="0" max="25" value="8" />
+      </div>
+
+      <div class="tools">
+        <button class="btn" id="btnTune" data-i18n="btnTune">Auto-tune (ideal)</button>
+        <button class="btn ghost" id="btnAi" data-i18n="btnAi">Copy for AI</button>
+      </div>
+      <div class="status" id="toolStatus" aria-live="polite"></div>
+      <textarea id="aiFallback" readonly></textarea>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-title" data-i18n="kHigh">High pressure (discharge)</div>
+          <div class="metric-value" id="highPressMetric">--</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title" data-i18n="kLow">Low pressure (suction)</div>
+          <div class="metric-value" id="lowPressMetric">--</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title" data-i18n="kDisch">Discharge temp. (est.)</div>
+          <div class="metric-value" id="dischTempMetric" style="color: #f87171;">--</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title" data-i18n="kRatio">Compression ratio</div>
+          <div class="metric-value" id="compRatioMetric">--</div>
+          <div class="metric-sub" data-i18n="kRatioSub">absolute pressures</div>
+        </div>
+      </div>
+
+      <div id="techAlerts"></div>
+    </div>
+
+    <!-- SVG diagram -->
+    <div class="card svg-wrapper">
+      <svg viewBox="0 0 800 500" id="cycleSvg">
+        <defs>
+          <linearGradient id="condGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop id="cStop0" offset="0%" stop-color="#ef4444" />
+            <stop id="cStop1" offset="25%" stop-color="#f97316" />
+            <stop id="cStop2" offset="80%" stop-color="#3b82f6" />
+            <stop id="cStop3" offset="100%" stop-color="#1d4ed8" />
+          </linearGradient>
+          <linearGradient id="evapGrad" x1="100%" y1="0%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#06b6d4" />
+            <stop id="eStop1" offset="80%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#a855f7" />
+          </linearGradient>
+        </defs>
+
+        <rect x="20" y="20" width="760" height="200" rx="12" fill="rgba(239,68,68,0.05)" stroke="rgba(239,68,68,0.2)" />
+        <text x="40" y="45" fill="#f87171" font-size="12" font-weight="bold" data-i18n="zHigh">HIGH-PRESSURE SIDE (HEAT REJECTION)</text>
+        <text x="760" y="45" fill="#f87171" font-size="13" font-weight="bold" text-anchor="end" id="svgHighPress">--</text>
+
+        <rect x="20" y="280" width="760" height="200" rx="12" fill="rgba(6,182,212,0.05)" stroke="rgba(6,182,212,0.2)" />
+        <text x="40" y="465" fill="#22d3ee" font-size="12" font-weight="bold" data-i18n="zLow">LOW-PRESSURE SIDE (HEAT ABSORPTION)</text>
+        <text x="760" y="465" fill="#22d3ee" font-size="13" font-weight="bold" text-anchor="end" id="svgLowPress">--</text>
+
+        <path d="M 130 200 L 130 95 L 250 95" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round" />
+        <path id="liquidPipe" d="M 550 95 L 670 95 L 670 222" fill="none" stroke="#1d4ed8" stroke-width="10" stroke-linecap="round" />
+        <path d="M 670 278 L 670 400 L 550 400" fill="none" stroke="#06b6d4" stroke-width="10" stroke-linecap="round" />
+        <path d="M 250 400 L 130 400 L 130 300" fill="none" stroke="#a855f7" stroke-width="10" stroke-linecap="round" />
+
+        <g stroke="rgba(255,255,255,0.55)" stroke-width="3" fill="none">
+          <path class="flow-line" d="M 130 200 L 130 95 L 250 95" />
+          <path class="flow-line" d="M 550 95 L 670 95 L 670 222" />
+          <path class="flow-line" d="M 670 278 L 670 400 L 550 400" />
+          <path class="flow-line" d="M 250 400 L 130 400 L 130 300" />
+        </g>
+
+        <rect x="250" y="65" width="300" height="60" rx="8" fill="url(#condGrad)" />
+        <path d="M 262 75 L 538 75 L 538 95 L 262 95 L 262 115 L 538 115" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="3" />
+        <text x="400" y="150" text-anchor="middle" class="comp-label" id="condTitle">CONDENSER</text>
+        <text x="400" y="166" text-anchor="middle" class="comp-sub" id="condZones"></text>
+
+        <rect x="250" y="370" width="300" height="60" rx="8" fill="url(#evapGrad)" />
+        <path d="M 538 380 L 262 380 L 262 400 L 538 400 L 538 420 L 262 420" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="3" />
+        <text x="400" y="352" text-anchor="middle" class="comp-label" id="evapTitle">EVAPORATOR</text>
+        <text x="400" y="448" text-anchor="middle" class="comp-sub" data-i18n="evapZones">Liquid-vapor mix ← Superheated vapor</text>
+
+        <circle cx="130" cy="250" r="50" fill="#1e293b" stroke="#e2e8f0" stroke-width="3" />
+        <path d="M 105 268 L 155 250 L 105 232 Z" fill="#94a3b8" />
+        <text x="195" y="245" class="comp-label" data-i18n="svgComp">COMPRESSOR</text>
+        <text x="195" y="262" class="comp-sub" id="compTypeLabel">Scroll</text>
+
+        <path d="M 645 222 L 695 222 L 645 278 L 695 278 Z" fill="#1e293b" stroke="#e2e8f0" stroke-width="3" stroke-linejoin="round" />
+        <text x="610" y="245" text-anchor="end" class="comp-label" data-i18n="svgTxv1">EXPANSION</text>
+        <text x="610" y="262" text-anchor="end" class="comp-label" data-i18n="svgTxv2">VALVE</text>
+
+        <g class="temp-badge">
+          <rect x="140" y="128" width="90" height="38" rx="6" fill="#0f172a" stroke="#ef4444" />
+          <text x="185" y="143" text-anchor="middle" fill="#94a3b8" font-size="10" data-i18n="bDisch">Discharge</text>
+          <text x="185" y="159" text-anchor="middle" fill="#f87171" id="svgDischTemp">--</text>
+
+          <rect x="575" y="128" width="90" height="38" rx="6" fill="#0f172a" stroke="#3b82f6" />
+          <text x="620" y="143" text-anchor="middle" fill="#94a3b8" font-size="10" id="svgLiqLabel">Liquid line</text>
+          <text x="620" y="159" text-anchor="middle" fill="#60a5fa" id="svgLiqTemp">--</text>
+
+          <rect x="575" y="310" width="90" height="38" rx="6" fill="#0f172a" stroke="#06b6d4" />
+          <text x="620" y="325" text-anchor="middle" fill="#94a3b8" font-size="10" data-i18n="bEvap">Evap. sat.</text>
+          <text x="620" y="341" text-anchor="middle" fill="#22d3ee" id="svgEvapTemp">--</text>
+
+          <rect x="140" y="320" width="90" height="38" rx="6" fill="#0f172a" stroke="#a855f7" />
+          <text x="185" y="335" text-anchor="middle" fill="#94a3b8" font-size="10" data-i18n="bSuct">Suction</text>
+          <text x="185" y="351" text-anchor="middle" fill="#c084fc" id="svgSuctTemp">--</text>
+        </g>
+      </svg>
+
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:#ef4444"></span><span data-i18n="lg1">Hot gas</span></div>
+        <div class="legend-item"><span class="dot" style="background:#f97316"></span><span data-i18n="lg2">Desuperheating</span></div>
+        <div class="legend-item"><span class="dot" style="background:#3b82f6"></span><span data-i18n="lg3">Liquid</span></div>
+        <div class="legend-item"><span class="dot" style="background:#1d4ed8"></span><span data-i18n="lg4">Subcooled</span></div>
+        <div class="legend-item"><span class="dot" style="background:#06b6d4"></span><span data-i18n="lg5">Cold mix</span></div>
+        <div class="legend-item"><span class="dot" style="background:#a855f7"></span><span data-i18n="lg6">Suction vapor</span></div>
+      </div>
+      <p class="disclaimer" data-i18n="disclaimer">Saturation pressures interpolated from P-T tables. Discharge temperature is an ideal-gas estimate with 70% isentropic efficiency: for learning, not field diagnosis.</p>
+    </div>
+  </div>
+
+  <div class="lower">
+    <!-- Field readings vs theory -->
+    <div class="card">
+      <h2 data-i18n="frTitle">Field readings vs. theory</h2>
+      <p class="lead" data-i18n="frLead">Type what the gauges and thermometers show on the real equipment. Uses the application and refrigerant selected above; leave blank what you did not measure.</p>
+      <div class="read-grid">
+        <div class="field"><label for="rSuctP"><span data-i18n="frSuctP">Suction pressure</span> <span class="unit u-p"></span></label><input type="number" id="rSuctP" step="any" inputmode="decimal" /></div>
+        <div class="field"><label for="rDiscP"><span data-i18n="frDiscP">Discharge / head pressure</span> <span class="unit u-p"></span></label><input type="number" id="rDiscP" step="any" inputmode="decimal" /></div>
+        <div class="field"><label for="rSuctT"><span data-i18n="frSuctT">Suction line temp.</span> <span class="unit u-t"></span></label><input type="number" id="rSuctT" step="any" inputmode="decimal" /></div>
+        <div class="field"><label for="rLiqT"><span data-i18n="frLiqT">Liquid line temp.</span> <span class="unit u-t"></span></label><input type="number" id="rLiqT" step="any" inputmode="decimal" /></div>
+        <div class="field"><label for="rDiscT"><span data-i18n="frDiscT">Discharge line temp.</span> <span class="unit u-t"></span></label><input type="number" id="rDiscT" step="any" inputmode="decimal" /></div>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="rClear" data-i18n="frClear">Clear readings</button>
+      </div>
+      <div id="frOut"></div>
+    </div>
+
+    <!-- Questions log -->
+    <div class="card">
+      <h2 data-i18n="qTitle">Technical questions log</h2>
+      <p class="lead" data-i18n="qLead">Each question is saved with the current simulator conditions and any field readings, and is visible to everyone who opens this page.</p>
+      <form id="qForm">
+        <div class="read-grid">
+          <div class="field"><label for="qName" data-i18n="qName">Your name (optional)</label><input type="text" id="qName" maxlength="80" /></div>
+          <div class="field"><label for="qArea" data-i18n="qArea">Area / equipment</label><input type="text" id="qArea" maxlength="120" /></div>
+        </div>
+        <div class="field" style="margin-top:12px"><label for="qText" data-i18n="qText">Question</label><textarea id="qText" maxlength="2000" required></textarea></div>
+        <div class="row">
+          <button class="btn" type="submit" id="qSubmit" data-i18n="qSubmit">Save question</button>
+          <button class="btn ghost" type="button" id="qCopy" data-i18n="qCopy">Copy all</button>
+          <span class="status" id="qStatus"></span>
+        </div>
+      </form>
+      <ul class="q-list" id="qList"></ul>
+    </div>
+  </div>
+
+  <script>
+  {
+    // ---------------- i18n ----------------
+    const I18N = {
+      en: {
+        title: "Thermodynamic Simulator: HVAC, Medium Temp and Frozen",
+        subtitle: "Desuperheating, subcooling and operating pressures, visualized",
+        introTitle: "What this simulator is for", hide: "Hide", show: "Show",
+        introLead: "A shared, visual reference of how a refrigeration system should behave, so operators, technicians, engineers and managers discuss the same numbers with the same language.",
+        p1t: "1 · Overview", p1d: "Introduce the refrigeration cycle in minutes: what each component does and how pressure and temperature move together, without prior thermodynamics.",
+        p2t: "2 · Validate with plant teams", p2d: "Set your operating conditions and confirm with the floor team whether the expected pressures and temperatures match how the equipment actually runs.",
+        p3t: "3 · Spot anomalies", p3d: "Enter field readings. Deviations from theory are highlighted with the most likely causes, turning gut feeling into evidence.",
+        p4t: "4 · Log technical questions", p4d: "Record questions with the exact conditions attached, so engineering can answer them and the team builds a shared knowledge base.",
+        introFine: "Values are theoretical references for training and discussion. They do not replace manufacturer data or a qualified technician's diagnosis.",
+        lblMode: "1. Application", mHvac: "HVAC", mHvacS: "Comfort", mMed: "Refrigeration", mMedS: "Medium temp", mFro: "Frozen", mFroS: "Freezing",
+        lblRef: "2. Refrigerant",
+        oR410A: "R-410A (Residential / Commercial HVAC)", oR134a: "R-134a (Chillers / Medium temp)", oR404A: "R-404A (Commercial / Frozen)",
+        oR290: "R-290 (Propane - Hydrocarbon)", oR717: "R-717 (Ammonia - Industrial)", oR744: "R-744 (CO₂ - Transcritical / Subcritical)",
+        condSat: "Saturated condensing temp.", condGc: "Gas cooler outlet temp.",
+        hintSat: "Typically 15–30 °F (8–17 K) above ambient air.",
+        hintGc: "No saturation: high pressure is set by the optimum gas-cooler pressure.",
+        lblSh: "Superheat", lblSc: "Subcooling",
+        kHigh: "High pressure (discharge)", kLow: "Low pressure (suction)", kDisch: "Discharge temp. (est.)", kRatio: "Compression ratio", kRatioSub: "absolute pressures",
+        zHigh: "HIGH-PRESSURE SIDE (HEAT REJECTION)", zLow: "LOW-PRESSURE SIDE (HEAT ABSORPTION)",
+        condenser: "CONDENSER", gasCooler: "GAS COOLER (SUPERCRITICAL)",
+        condZones: "Desuperheating → Condensing → Subcooling", gcZones: "Supercritical fluid cooling (no phase change)",
+        evapZones: "Liquid-vapor mix ← Superheated vapor",
+        svgComp: "COMPRESSOR", svgTxv1: "EXPANSION", svgTxv2: "VALVE",
+        bDisch: "Discharge", liqLine: "Liquid line", gcOut: "GC outlet", bEvap: "Evap. sat.", bSuct: "Suction",
+        lg1: "Hot gas", lg2: "Desuperheating", lg3: "Liquid", lg4: "Subcooled", lg5: "Cold mix", lg6: "Suction vapor",
+        disclaimer: "Saturation pressures interpolated from P-T tables. Discharge temperature is an ideal-gas estimate with 70% isentropic efficiency: for learning, not field diagnosis.",
+        vac: "inHg vac.",
+        modes: {
+          hvac: ["EVAPORATOR (COMFORT AIR / CHILLER)", "Scroll / Centrifugal"],
+          medium: ["EVAPORATOR (COOLER / CONSERVATION ROOM)", "Semi-hermetic / Screw"],
+          frozen: ["EVAPORATOR (FREEZER / BLAST TUNNEL)", "Screw / Two-stage"]
+        },
+        notes: {
+          R410A: "Pressures ~60% higher than R-22. Standard in comfort air conditioning (transitioning to R-454B / R-32).",
+          R134a: "Moderate pressures and low discharge temperature. Common in chillers and medium temp; in Frozen it runs in vacuum.",
+          R404A: "Traditional in commercial freezing, being phased out for its high GWP (3922).",
+          R290: "A3 (flammable) hydrocarbon with excellent efficiency and low discharge temperature. Charge limited by safety codes.",
+          R717: "Excellent latent heat. Its high isentropic exponent gives very hot discharge: needs oil/head cooling.",
+          R744: "Runs at very high pressures. Above 87.8 °F (31 °C) the cycle is transcritical and the condenser becomes a gas cooler."
+        },
+        aTrans: (n, c, p) => `<strong>⚠️ TRANSCRITICAL MODE (${n}):</strong> temperature is above the critical point (${c}). No condensing happens; CO₂ is cooled as a supercritical fluid in a <em>gas cooler</em> at ~${p}.`,
+        aSubcrit: (c, k) => `<strong>Subcritical CO₂:</strong> at ${c} it still condenses, but very close to the critical point (${k}). Try raising the temperature.`,
+        aDischHi: (d, n, m) => `<strong>🔥 HIGH DISCHARGE (${d}):</strong> risk of oil breakdown and valve damage. With ${n} in ${m} duty, two-stage compression with intercooler or liquid injection is recommended.`,
+        aDischOver: d => `<strong>Discharge above limit (${d}):</strong> exceeds the usual maximum of ~225 °F / 107 °C (measured 6 in from the service valve). Oil starts to break down: use head/oil cooling, liquid injection, or lower the compression ratio.`,
+        aDischWarn: d => `<strong>Elevated discharge (${d}):</strong> approaching the usual limit (~225 °F / 107 °C measured 6 in from the service valve).`,
+        aNh3Comfort: "<strong>⛔ SAFETY: ammonia (class B2L, toxic) in comfort cooling.</strong> Safety codes (ASHRAE 15, ISO 5149, EN 378) do not allow direct ammonia systems serving occupied spaces. Use it only in an indirect system: chiller in a machine room, with water or glycol to the air-handling coils.",
+        aR290Comfort: "<strong>Safety: propane is class A3 (highly flammable).</strong> Comfort systems are limited to small charges per circuit (IEC 60335-2-40); larger capacities require an indirect system or several circuits.",
+        tuneNotRec: n => `<strong>${n} is not a recommended refrigerant for this application</strong>; the values were tuned anyway.`,
+        aRatio: r => `<strong>Compression ratio ${r}:1:</strong> above ~10:1 a single stage loses volumetric efficiency; consider two-stage.`,
+        aShLo: "<strong>Very low superheat:</strong> risk of liquid floodback (slugging) to the compressor.",
+        aShHi: "<strong>High superheat:</strong> starved evaporator (low charge or restricted valve) and hot suction gas that cools the motor poorly.",
+        aScLo: "<strong>Near-zero subcooling:</strong> risk of flash gas in the liquid line before the expansion valve (possible low charge).",
+        aVac: (n, t) => `<strong>Suction in vacuum:</strong> ${n} at ${t} runs below atmospheric pressure; any leak draws air and moisture into the system.`,
+        aNote: n => `<strong>ℹ️ Technical note (${n}):</strong>`,
+        frTitle: "Field readings vs. theory",
+        frLead: "Type what the gauges and thermometers show on the real equipment. Uses the application and refrigerant selected above; leave blank what you did not measure.",
+        frSuctP: "Suction pressure", frDiscP: "Discharge / head pressure", frSuctT: "Suction line temp.", frLiqT: "Liquid line temp.", frDiscT: "Discharge line temp.",
+        frClear: "Clear readings",
+        frEmpty: "Enter at least one pressure to compare with theory.",
+        thParam: "Parameter", thTheory: "Theory", thField: "Field", thDiff: "Deviation",
+        rEvapSat: "Evaporating sat. temp.", rCondSat: "Condensing sat. temp.", rSh: "Superheat", rSc: "Subcooling", rDisch: "Discharge temp.", rRatio: "Compression ratio",
+        frOk: "<strong>✅ Readings are consistent with theory</strong> for the selected conditions.",
+        dLowCharge: "<strong>Low suction + high superheat:</strong> likely low refrigerant charge or a restriction (expansion valve, filter drier, liquid line).",
+        dLowLoad: "<strong>Low suction + low/normal superheat:</strong> low load or poor heat transfer at the evaporator (dirty or iced coil, fan/airflow, low glycol/water flow).",
+        dOvercharge: "<strong>High head + high subcooling:</strong> likely overcharge or liquid backing up in the condenser.",
+        dCondAir: "<strong>High head + normal/low subcooling:</strong> poor condenser heat rejection (dirty coil, fans, cooling-tower water) or non-condensables (air) in the system.",
+        dLowHead: "<strong>Head pressure lower than expected:</strong> low ambient without head-pressure control, low charge, or compressor not pumping.",
+        dComp: "<strong>Suction high and head low together:</strong> possible compressor inefficiency (worn valves/rings) or internal bypass.",
+        dHighSuct: "<strong>Suction higher than expected:</strong> high heat load, overfeeding expansion valve, or compressor capacity issue.",
+        dDisch: "<strong>Hot discharge line:</strong> check superheat, compression ratio and condenser; sustained values above ~225 °F / 107 °C damage the oil.",
+        dTrans: "Transcritical CO₂: condensing saturation and subcooling do not apply; only pressures and temperatures are compared.",
+        qTitle: "Technical questions log",
+        qLead: "Each question is saved with the current simulator conditions and any field readings, and is visible to everyone who opens this page.",
+        qName: "Your name (optional)", qArea: "Area / equipment", qText: "Question", qSubmit: "Save question",
+        qSaving: "Saving…", qSaved: "Saved.", qErr: "Could not save. Try again.",
+        qOffline: "The shared log needs you to be signed in to claude.ai. You can still use the simulator.",
+        qLoading: "Loading questions…", qNone: "No questions yet. Be the first to ask one.",
+        qOpen: "Open", qDone: "Answered", qMarkDone: "Mark answered", qReopen: "Reopen", qAnon: "Anonymous",
+        qCtx: "Conditions", qReadings: "Field readings",
+        qLocal: "Offline mode: questions are saved only in this browser. Use “Copy all” to share them.", qCopy: "Copy all", qCopied: "Copied to clipboard.", qCopyErr: "Copy was blocked by the browser.",
+        unitsBtn: "°F / PSIG", unitsBtnSi: "°C / bar",
+        btnTune: "Auto-tune (ideal)", btnAi: "Copy for AI",
+        tuneApplied: (m, c, sh, sc) => `<strong>🎯 Auto-tune applied for ${m}:</strong> condensing ${c}, superheat ${sh}, subcooling ${sc}.`,
+        tuneRefs: "Recommended refrigerants for this application:",
+        tuneWhy: {
+          hvac: "Comfort: evaporating ~42 °F (5.5 °C) dehumidifies without freezing the coil; TXV superheat 8–12 °F and subcooling 8–12 °F are typical manufacturer targets.",
+          medium: "Medium temp: evaporating ~20 °F (−6.7 °C) for coolers at 34–38 °F; lower superheat (6–8 °F) keeps the evaporator fully used, floating head pressure cuts energy.",
+          frozen: "Frozen: evaporating ~−20 °F (−29 °C); low superheat (4–6 °F) at the evaporator and the lowest stable head pressure keep the compression ratio and discharge temperature down."
+        },
+        tuneCo2: "For CO₂ the ideal is to stay subcritical (gas cooler outlet below 87.8 °F / 31 °C) whenever ambient allows.",
+        aiCopied: "Copied. Paste it into your AI assistant and type your question at the top.",
+        aiBlocked: "The browser blocked the clipboard: select the text below and copy it manually.",
+        aiIntro: "I am analyzing a vapor-compression refrigeration cycle with an interactive simulator. Below is the full current state (inputs, calculated values, alerts and field readings vs. theory) in JSON. Please answer as a refrigeration engineer, point out anything inconsistent, and use the units shown.",
+        aiQ: "MY QUESTION:",
+        appNames: { hvac: "HVAC comfort", medium: "Medium-temperature refrigeration", frozen: "Frozen / low temperature" }
+      },
+      es: {
+        title: "Simulador Termodinámico: HVAC, Media Temp. y Frozen",
+        subtitle: "Visualización de desuperheating, subenfriamiento y presiones de operación",
+        introTitle: "Para qué sirve este simulador", hide: "Ocultar", show: "Mostrar",
+        introLead: "Una referencia visual y compartida de cómo debe comportarse un sistema de refrigeración, para que operadores, técnicos, ingenieros y gerentes hablen de los mismos números con el mismo lenguaje.",
+        p1t: "1 · Visión general", p1d: "Presenta el ciclo de refrigeración en minutos: qué hace cada componente y cómo se mueven juntas la presión y la temperatura, sin saber termodinámica.",
+        p2t: "2 · Validar con los equipos de planta", p2d: "Ajusta tus condiciones de operación y confirma con el equipo de piso si las presiones y temperaturas esperadas coinciden con cómo trabaja realmente el equipo.",
+        p3t: "3 · Evidenciar anomalías", p3d: "Ingresa lecturas de campo. Las desviaciones frente a la teoría se resaltan con sus causas más probables: de la intuición a la evidencia.",
+        p4t: "4 · Registrar preguntas técnicas", p4d: "Guarda preguntas con las condiciones exactas adjuntas, para que ingeniería las responda y el equipo construya una base de conocimiento común.",
+        introFine: "Los valores son referencias teóricas para capacitación y discusión. No sustituyen los datos del fabricante ni el diagnóstico de un técnico calificado.",
+        lblMode: "1. Régimen de aplicación", mHvac: "HVAC", mHvacS: "Confort", mMed: "Refrigeración", mMedS: "Media temp", mFro: "Frozen", mFroS: "Congelación",
+        lblRef: "2. Refrigerante",
+        oR410A: "R-410A (HVAC Residencial / Comercial)", oR134a: "R-134a (Chillers / Media Temp)", oR404A: "R-404A (Comercial / Frozen)",
+        oR290: "R-290 (Propano - Hidrocarburo)", oR717: "R-717 (Amoníaco - Industrial)", oR744: "R-744 (CO₂ - Transcrítico / Subcrítico)",
+        condSat: "Temp. saturada de condensación", condGc: "Temp. salida gas cooler",
+        hintSat: "Típicamente 15–30 °F (8–17 K) por encima del aire ambiente.",
+        hintGc: "Sin saturación: la presión alta se fija por la presión óptima del gas cooler.",
+        lblSh: "Sobrecalentamiento (Superheat)", lblSc: "Subenfriamiento (Subcooling)",
+        kHigh: "Presión alta (descarga)", kLow: "Presión baja (succión)", kDisch: "Temp. descarga (est.)", kRatio: "Relación de compresión", kRatioSub: "en presiones absolutas",
+        zHigh: "LADO DE ALTA PRESIÓN (RECHAZO DE CALOR)", zLow: "LADO DE BAJA PRESIÓN (ABSORCIÓN DE CALOR)",
+        condenser: "CONDENSADOR", gasCooler: "GAS COOLER (SUPERCRÍTICO)",
+        condZones: "Desobrecalentamiento → Condensación → Subenfriamiento", gcZones: "Enfriamiento de fluido supercrítico (sin cambio de fase)",
+        evapZones: "Mezcla líquido-vapor ← Vapor sobrecalentado",
+        svgComp: "COMPRESOR", svgTxv1: "VÁLVULA DE", svgTxv2: "EXPANSIÓN",
+        bDisch: "Descarga", liqLine: "Línea líquido", gcOut: "Salida GC", bEvap: "Evap. sat.", bSuct: "Succión",
+        lg1: "Gas caliente", lg2: "Desobrecalentamiento", lg3: "Líquido", lg4: "Subenfriado", lg5: "Mezcla fría", lg6: "Vapor de succión",
+        disclaimer: "Presiones de saturación interpoladas de tablas P-T. La temperatura de descarga es una estimación de gas ideal con eficiencia isoentrópica del 70 %: para estudio, no para diagnóstico en campo.",
+        vac: "inHg vac.",
+        modes: {
+          hvac: ["EVAPORADOR (CONFORT AIRE / CHILLER)", "Scroll / Centrífugo"],
+          medium: ["EVAPORADOR (CÁMARA CONSERVACIÓN)", "Semi-hermético / Tornillo"],
+          frozen: ["EVAPORADOR (TÚNEL CONGELACIÓN / FROZEN)", "Tornillo / Doble etapa"]
+        },
+        notes: {
+          R410A: "Presiones ~60 % mayores que R-22. Estándar en aire acondicionado de confort (en transición hacia R-454B / R-32).",
+          R134a: "Presiones moderadas y baja temperatura de descarga. Muy usado en chillers y media temperatura; en Frozen trabaja en vacío.",
+          R404A: "Tradicional en congelación comercial, en retirada por su alto GWP (3922).",
+          R290: "Hidrocarburo A3 (inflamable) con excelente eficiencia y baja descarga. Carga limitada por normativa de seguridad.",
+          R717: "Excelente calor latente. Su alto exponente isoentrópico produce descargas muy calientes: requiere enfriamiento de aceite/culatas.",
+          R744: "Opera a presiones muy altas. Por encima de 87.8 °F (31 °C) el ciclo es transcrítico y el condensador pasa a ser un gas cooler."
+        },
+        aTrans: (n, c, p) => `<strong>⚠️ MODO TRANSCRÍTICO (${n}):</strong> la temperatura supera el punto crítico (${c}). No hay condensación; el CO₂ se enfría como fluido supercrítico en un <em>gas cooler</em> a ~${p}.`,
+        aSubcrit: (c, k) => `<strong>CO₂ subcrítico:</strong> a ${c} todavía condensa, pero muy cerca del punto crítico (${k}). Prueba a subir la temperatura.`,
+        aDischHi: (d, n, m) => `<strong>🔥 DESCARGA ALTA (${d}):</strong> riesgo de carbonizar el aceite y dañar válvulas. Con ${n} en régimen ${m} se recomienda compresión en dos etapas con intercooler o inyección de líquido.`,
+        aDischOver: d => `<strong>Descarga sobre el límite (${d}):</strong> supera el máximo habitual de ~225 °F / 107 °C (medido a 6 in de la válvula de servicio). El aceite empieza a degradarse: usa enfriamiento de cabezas/aceite, inyección de líquido o baja la relación de compresión.`,
+        aDischWarn: d => `<strong>Descarga elevada (${d}):</strong> se acerca al límite habitual (~225 °F / 107 °C medidos a 6 in de la válvula de servicio).`,
+        aNh3Comfort: "<strong>⛔ SEGURIDAD: amoníaco (clase B2L, tóxico) en climatización de confort.</strong> Los códigos de seguridad (ASHRAE 15, ISO 5149, EN 378) no permiten sistemas directos de amoníaco que sirvan espacios ocupados. Úsalo solo en un sistema indirecto: chiller en sala de máquinas, con agua o glicol hacia las manejadoras.",
+        aR290Comfort: "<strong>Seguridad: el propano es clase A3 (altamente inflamable).</strong> En confort se limita a cargas pequeñas por circuito (IEC 60335-2-40); capacidades mayores requieren sistema indirecto o varios circuitos.",
+        tuneNotRec: n => `<strong>${n} no es un refrigerante recomendado para esta aplicación</strong>; los valores se ajustaron de todos modos.`,
+        aRatio: r => `<strong>Relación de compresión ${r}:1:</strong> por encima de ~10:1 una sola etapa pierde eficiencia volumétrica; considera doble etapa.`,
+        aShLo: "<strong>Superheat muy bajo:</strong> riesgo de retorno de líquido (golpe de líquido) al compresor.",
+        aShHi: "<strong>Superheat alto:</strong> evaporador sub-alimentado (baja carga o válvula restringida) y gas de succión caliente que no enfría bien el motor.",
+        aScLo: "<strong>Subcooling casi nulo:</strong> riesgo de flash gas en la línea de líquido antes de la válvula de expansión (posible falta de carga).",
+        aVac: (n, t) => `<strong>Succión en vacío:</strong> ${n} a ${t} trabaja por debajo de la presión atmosférica; si hay fugas, entran aire y humedad al sistema.`,
+        aNote: n => `<strong>ℹ️ Nota técnica (${n}):</strong>`,
+        frTitle: "Lecturas de campo vs. teoría",
+        frLead: "Escribe lo que marcan los manómetros y termómetros en el equipo real. Usa el régimen y refrigerante seleccionados arriba; deja en blanco lo que no hayas medido.",
+        frSuctP: "Presión de succión", frDiscP: "Presión de descarga / alta", frSuctT: "Temp. línea de succión", frLiqT: "Temp. línea de líquido", frDiscT: "Temp. línea de descarga",
+        frClear: "Borrar lecturas",
+        frEmpty: "Ingresa al menos una presión para comparar con la teoría.",
+        thParam: "Parámetro", thTheory: "Teoría", thField: "Campo", thDiff: "Desviación",
+        rEvapSat: "Temp. sat. evaporación", rCondSat: "Temp. sat. condensación", rSh: "Superheat", rSc: "Subcooling", rDisch: "Temp. descarga", rRatio: "Relación de compresión",
+        frOk: "<strong>✅ Las lecturas son coherentes con la teoría</strong> para las condiciones seleccionadas.",
+        dLowCharge: "<strong>Succión baja + superheat alto:</strong> probable falta de refrigerante o restricción (válvula de expansión, filtro deshidratador, línea de líquido).",
+        dLowLoad: "<strong>Succión baja + superheat bajo/normal:</strong> poca carga térmica o mala transferencia en el evaporador (serpentín sucio o congelado, ventilador/flujo de aire, bajo caudal de glicol/agua).",
+        dOvercharge: "<strong>Alta elevada + subcooling alto:</strong> probable exceso de carga o líquido acumulado en el condensador.",
+        dCondAir: "<strong>Alta elevada + subcooling normal/bajo:</strong> mal rechazo de calor en el condensador (serpentín sucio, ventiladores, agua de torre) o incondensables (aire) en el sistema.",
+        dLowHead: "<strong>Presión de alta menor a la esperada:</strong> ambiente frío sin control de presión de condensación, falta de carga o compresor que no bombea.",
+        dComp: "<strong>Succión alta y descarga baja a la vez:</strong> posible ineficiencia del compresor (válvulas/anillos gastados) o bypass interno.",
+        dHighSuct: "<strong>Succión mayor a la esperada:</strong> carga térmica alta, válvula de expansión sobrealimentando o problema de capacidad del compresor.",
+        dDisch: "<strong>Línea de descarga caliente:</strong> revisa superheat, relación de compresión y condensador; valores sostenidos sobre ~225 °F / 107 °C dañan el aceite.",
+        dTrans: "CO₂ transcrítico: no aplican saturación de condensación ni subcooling; solo se comparan presiones y temperaturas.",
+        qTitle: "Registro de preguntas técnicas",
+        qLead: "Cada pregunta se guarda con las condiciones actuales del simulador y las lecturas de campo, y la ve todo el que abre esta página.",
+        qName: "Tu nombre (opcional)", qArea: "Área / equipo", qText: "Pregunta", qSubmit: "Guardar pregunta",
+        qSaving: "Guardando…", qSaved: "Guardada.", qErr: "No se pudo guardar. Intenta de nuevo.",
+        qOffline: "El registro compartido requiere iniciar sesión en claude.ai. Puedes seguir usando el simulador.",
+        qLoading: "Cargando preguntas…", qNone: "Aún no hay preguntas. Sé el primero en hacer una.",
+        qOpen: "Abierta", qDone: "Respondida", qMarkDone: "Marcar respondida", qReopen: "Reabrir", qAnon: "Anónimo",
+        qCtx: "Condiciones", qReadings: "Lecturas de campo",
+        qLocal: "Modo sin conexión: las preguntas se guardan solo en este navegador. Usa “Copiar todo” para compartirlas.", qCopy: "Copiar todo", qCopied: "Copiado al portapapeles.", qCopyErr: "El navegador bloqueó la copia.",
+        unitsBtn: "°F / PSIG", unitsBtnSi: "°C / bar",
+        btnTune: "Auto-tune (ideal)", btnAi: "Copiar para IA",
+        tuneApplied: (m, c, sh, sc) => `<strong>🎯 Auto-tune aplicado para ${m}:</strong> condensación ${c}, superheat ${sh}, subcooling ${sc}.`,
+        tuneRefs: "Refrigerantes recomendados para esta aplicación:",
+        tuneWhy: {
+          hvac: "Confort: evaporar a ~42 °F (5.5 °C) deshumidifica sin congelar el serpentín; superheat de TXV 8–12 °F y subcooling 8–12 °F son metas típicas de fabricante.",
+          medium: "Media temp: evaporar a ~20 °F (−6.7 °C) para cámaras a 34–38 °F; menor superheat (6–8 °F) aprovecha todo el evaporador y la presión de alta flotante ahorra energía.",
+          frozen: "Frozen: evaporar a ~−20 °F (−29 °C); superheat bajo (4–6 °F) en el evaporador y la menor presión de alta estable reducen la relación de compresión y la temperatura de descarga."
+        },
+        tuneCo2: "Con CO₂ lo ideal es mantenerse subcrítico (salida del gas cooler bajo 87.8 °F / 31 °C) siempre que el ambiente lo permita.",
+        aiCopied: "Copiado. Pégalo en tu asistente de IA y escribe tu pregunta arriba.",
+        aiBlocked: "El navegador bloqueó el portapapeles: selecciona el texto de abajo y cópialo a mano.",
+        aiIntro: "Estoy analizando un ciclo de refrigeración por compresión de vapor con un simulador interactivo. Abajo está el estado actual completo (entradas, valores calculados, alertas y lecturas de campo vs. teoría) en JSON. Responde como ingeniero de refrigeración, señala cualquier incoherencia y usa las unidades indicadas.",
+        aiQ: "MI PREGUNTA:",
+        appNames: { hvac: "HVAC confort", medium: "Refrigeración media temperatura", frozen: "Congelación / baja temperatura" }
+      }
+    };
+
+    // ---------------- Data ----------------
+    const TEMPS = [-40, -20, 0, 20, 40, 60, 80, 100, 120, 130];
+    const refrigerants = {
+      R410A: { safety: "A1", name: "R-410A", k: 1.17, critF: 160, psia: [26.3, 41.1, 63.3, 93.0, 132.7, 184.3, 250.6, 332.3, 432.1, 490.0] },
+      R134a: { safety: "A1", name: "R-134a", k: 1.12, critF: 214, psia: [7.4, 12.9, 21.2, 33.1, 49.7, 72.1, 101.4, 138.9, 185.9, 213.4] },
+      R404A: { safety: "A1", name: "R-404A", k: 1.12, critF: 162, psia: [19.5, 31.4, 47.6, 69.8, 99.3, 137.9, 187.5, 248.6, 323.0, 367.0] },
+      R290:  { safety: "A3", name: "R-290", k: 1.13, critF: 206, psia: [16.1, 25.4, 38.4, 55.8, 78.4, 107.1, 143.6, 188.6, 241.6, 272.0] },
+      R717:  { safety: "B2L", name: "R-717 (NH₃)", k: 1.31, critF: 270, psia: [10.4, 18.3, 30.4, 48.2, 73.3, 107.6, 153.0, 211.9, 286.4, 330.3] },
+      R744:  { safety: "A1", name: "R-744 (CO₂)", k: 1.30, critF: 87.8, critPsia: 1070, psia: [145.8, 217.0, 303.0, 422.0, 567.0, 747.0, 972.0] }
+    };
+    const modes = { hvac: { evapF: 42 }, medium: { evapF: 20 }, frozen: { evapF: -20 } };
+
+    const store = {
+      get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    };
+    const state = { mode: 'hvac', ref: 'R410A', metric: store.get('sim.metric') === '1', lang: store.get('sim.lang') === 'es' ? 'es' : 'en' };
+    const T = () => I18N[state.lang];
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const modeBtns = document.querySelectorAll('.mode-btn[data-mode]');
+    const condSlider = $('condTempSlider'), shSlider = $('shSlider'), scSlider = $('scSlider');
+
+    // ---------------- Thermo ----------------
+    function tableFor(r) {
+      const temps = TEMPS.slice(0, r.psia.length), press = r.psia.slice();
+      if (r.critPsia) { temps.push(r.critF); press.push(r.critPsia); }
+      return [temps, press];
+    }
+    function getSatPsia(refKey, tempF) {
+      const [temps, press] = tableFor(refrigerants[refKey]);
+      let i = 0;
+      while (i < temps.length - 2 && tempF > temps[i + 1]) i++;
+      const x = 1 / (tempF + 459.67), x0 = 1 / (temps[i] + 459.67), x1 = 1 / (temps[i + 1] + 459.67);
+      const y0 = Math.log(press[i]), y1 = Math.log(press[i + 1]);
+      return Math.exp(y0 + (y1 - y0) * (x - x0) / (x1 - x0));
+    }
+    function getSatTempF(refKey, psia) {
+      const r = refrigerants[refKey];
+      let lo = -80, hi = Math.min(r.critF, 160);
+      if (psia >= getSatPsia(refKey, hi)) return null; // above table / supercritical
+      for (let n = 0; n < 50; n++) { const mid = (lo + hi) / 2; if (getSatPsia(refKey, mid) < psia) lo = mid; else hi = mid; }
+      return (lo + hi) / 2;
+    }
+    function co2OptimalPsia(gcOutF, evapF) {
+      const tc = (gcOutF - 32) * 5 / 9, te = (evapF - 32) * 5 / 9;
+      return Math.max(1080, ((2.778 - 0.0157 * te) * tc + (0.381 * te - 9.34)) * 14.5038);
+    }
+    const dischargeF = (r, suctF, ratio) => {
+      const s = suctF + 459.67;
+      return s + (s * Math.pow(ratio, (r.k - 1) / r.k) - s) / 0.70 - 459.67;
+    };
+
+    // ---------------- Units ----------------
+    const fToC = f => (f - 32) * 5 / 9;
+    const formatTemp = f => state.metric ? `${fToC(f).toFixed(1)} °C` : `${Math.round(f)} °F`;
+    const formatDelta = d => state.metric ? `${(d * 5 / 9).toFixed(1)} K` : `${Math.round(d)} °F`;
+    function formatPress(psia) {
+      const psig = psia - 14.696;
+      if (state.metric) return `${(psig * 0.0689476).toFixed(1)} bar(g)`;
+      return psig >= 0 ? `${Math.round(psig)} PSIG` : `${(-psig * 2.036).toFixed(1)} ${T().vac}`;
+    }
+    // Field inputs: pressures in PSIG or bar(g), temps in °F or °C
+    const inPsia = v => (state.metric ? v / 0.0689476 : v) + 14.696;
+    const inF = v => state.metric ? v * 9 / 5 + 32 : v;
+
+    function computeCycle() {
+      const r = refrigerants[state.ref];
+      const evapF = modes[state.mode].evapF;
+      const condF = +condSlider.value, shF = +shSlider.value, scF = +scSlider.value;
+      const trans = condF > r.critF;
+      const lowPsia = getSatPsia(state.ref, evapF);
+      const highPsia = trans ? co2OptimalPsia(condF, evapF) : getSatPsia(state.ref, condF);
+      const ratio = highPsia / lowPsia;
+      const suctF = evapF + shF;
+      return { r, evapF, condF, shF, scF, trans, lowPsia, highPsia, ratio, suctF, dischF: dischargeF(r, suctF, ratio), liqF: trans ? condF : condF - scF };
+    }
+
+    function addAlert(box, cls, html) {
+      const d = document.createElement('div');
+      d.className = 'alert-box ' + cls;
+      d.innerHTML = html;
+      box.appendChild(d);
+    }
+
+    // ---------------- Simulator ----------------
+    function updateSimulation() {
+      const t = T(), c = computeCycle(), r = c.r;
+      scSlider.disabled = c.trans;
+
+      $('condLabel').textContent = c.trans ? t.condGc : t.condSat;
+      $('condHint').textContent = c.trans ? t.hintGc : t.hintSat;
+      $('condTempVal').textContent = formatTemp(c.condF);
+      $('shVal').textContent = formatDelta(c.shF);
+      $('scVal').textContent = c.trans ? 'N/A' : formatDelta(c.scF);
+      $('highPressMetric').textContent = formatPress(c.highPsia);
+      $('lowPressMetric').textContent = formatPress(c.lowPsia);
+      $('dischTempMetric').textContent = formatTemp(c.dischF);
+      $('compRatioMetric').textContent = `${c.ratio.toFixed(2)} : 1`;
+
+      $('evapTitle').textContent = t.modes[state.mode][0];
+      $('compTypeLabel').textContent = t.modes[state.mode][1];
+      $('svgDischTemp').textContent = formatTemp(c.dischF);
+      $('svgLiqTemp').textContent = formatTemp(c.liqF);
+      $('svgLiqLabel').textContent = c.trans ? t.gcOut : t.liqLine;
+      $('svgEvapTemp').textContent = formatTemp(c.evapF);
+      $('svgSuctTemp').textContent = formatTemp(c.suctF);
+      $('svgHighPress').textContent = formatPress(c.highPsia);
+      $('svgLowPress').textContent = formatPress(c.lowPsia);
+      $('condTitle').textContent = c.trans ? t.gasCooler : t.condenser;
+      $('condZones').textContent = c.trans ? t.gcZones : t.condZones;
+
+      const pct = v => `${(v * 100).toFixed(0)}%`;
+      if (c.trans) {
+        $('cStop1').setAttribute('offset', '45%');
+        $('cStop2').setAttribute('offset', '100%');
+        $('cStop2').setAttribute('stop-color', '#f59e0b');
+        $('cStop3').setAttribute('stop-color', '#f59e0b');
+        $('liquidPipe').setAttribute('stroke', '#f59e0b');
+      } else {
+        $('cStop1').setAttribute('offset', pct(Math.min(0.40, 0.06 + (c.dischF - c.condF) / 700)));
+        $('cStop2').setAttribute('offset', pct(1 - Math.min(0.35, 0.02 + c.scF / 70)));
+        $('cStop2').setAttribute('stop-color', '#3b82f6');
+        $('cStop3').setAttribute('stop-color', '#1d4ed8');
+        $('liquidPipe').setAttribute('stroke', c.scF > 0 ? '#1d4ed8' : '#3b82f6');
+      }
+      $('eStop1').setAttribute('offset', pct(1 - Math.min(0.40, 0.02 + c.shF / 70)));
+
+      const speed = Math.min(2.5, 0.5 + c.ratio * 0.12);
+      document.querySelectorAll('.flow-line').forEach(el => el.style.animationDuration = `${speed}s`);
+
+      const box = $('techAlerts');
+      box.innerHTML = '';
+      if (state.mode === 'hvac' && state.ref === 'R717') addAlert(box, 'danger', t.aNh3Comfort);
+      if (state.mode === 'hvac' && state.ref === 'R290') addAlert(box, 'warn', t.aR290Comfort);
+      if (c.trans) addAlert(box, 'danger', t.aTrans(r.name, formatTemp(r.critF), formatPress(c.highPsia)));
+      else if (state.ref === 'R744') addAlert(box, 'warn', t.aSubcrit(formatTemp(c.condF), formatTemp(r.critF)));
+      if (c.dischF > 275) addAlert(box, 'danger', t.aDischHi(formatTemp(c.dischF), r.name, state.mode.toUpperCase()));
+      else if (c.dischF > 225) addAlert(box, 'danger', t.aDischOver(formatTemp(c.dischF)));
+      else if (c.dischF > 205) addAlert(box, 'warn', t.aDischWarn(formatTemp(c.dischF)));
+      if (c.ratio > 10) addAlert(box, 'warn', t.aRatio(c.ratio.toFixed(1)));
+      if (c.shF < 4) addAlert(box, 'warn', t.aShLo);
+      else if (c.shF > 22) addAlert(box, 'warn', t.aShHi);
+      if (!c.trans && c.scF < 2) addAlert(box, 'warn', t.aScLo);
+      if (c.lowPsia < 14.696) addAlert(box, 'warn', t.aVac(r.name, formatTemp(c.evapF)));
+      addAlert(box, '', `${t.aNote(r.name)} ${t.notes[state.ref]}`);
+
+      updateReadings();
+    }
+
+    // ---------------- Field readings ----------------
+    const RIDS = ['rSuctP', 'rDiscP', 'rSuctT', 'rLiqT', 'rDiscT'];
+    const num = id => { const v = $(id).value.trim(); return v === '' ? null : parseFloat(v); };
+
+    function readFieldValues() {
+      // returns imperial (psia / °F) values or null
+      const sp = num('rSuctP'), dp = num('rDiscP'), st = num('rSuctT'), lt = num('rLiqT'), dt = num('rDiscT');
+      return {
+        suctPsia: sp === null ? null : inPsia(sp), discPsia: dp === null ? null : inPsia(dp),
+        suctF: st === null ? null : inF(st), liqF: lt === null ? null : inF(lt), dischF: dt === null ? null : inF(dt)
+      };
+    }
+
+    function updateReadings() {
+      const t = T(), c = computeCycle(), out = $('frOut'), f = readFieldValues();
+      out.innerHTML = '';
+      if (f.suctPsia === null && f.discPsia === null) { addAlert(out, '', t.frEmpty); return; }
+
+      const rows = [];
+      const fEvap = f.suctPsia !== null ? getSatTempF(state.ref, f.suctPsia) : null;
+      const fCond = (!c.trans && f.discPsia !== null) ? getSatTempF(state.ref, f.discPsia) : null;
+      const fSh = (fEvap !== null && f.suctF !== null) ? f.suctF - fEvap : null;
+      const fSc = (fCond !== null && f.liqF !== null) ? fCond - f.liqF : null;
+      const devT = (th, fv, lim) => fv === null ? ['—', '—', ''] : [formatTemp(fv), signed(fv - th), Math.abs(fv - th) > lim ? 'bad' : 'good'];
+
+      if (f.suctPsia !== null) {
+        rows.push([t.kLow, formatPress(c.lowPsia), ...devP(c.lowPsia, f.suctPsia)]);
+        rows.push([t.rEvapSat, formatTemp(c.evapF), ...devT(c.evapF, fEvap, 5)]);
+      }
+      if (f.discPsia !== null) {
+        rows.push([t.kHigh, formatPress(c.highPsia), ...devP(c.highPsia, f.discPsia)]);
+        if (!c.trans) rows.push([t.rCondSat, formatTemp(c.condF), ...devT(c.condF, fCond, 8)]);
+      }
+      if (fSh !== null) rows.push([t.rSh, formatDelta(c.shF), formatDelta(fSh), signed(fSh - c.shF), Math.abs(fSh - c.shF) > 6 ? 'bad' : 'good']);
+      if (fSc !== null) rows.push([t.rSc, formatDelta(c.scF), formatDelta(fSc), signed(fSc - c.scF), Math.abs(fSc - c.scF) > 5 ? 'bad' : 'good']);
+      if (f.suctPsia !== null && f.discPsia !== null) {
+        const fr = f.discPsia / f.suctPsia;
+        rows.push([t.rRatio, c.ratio.toFixed(2), fr.toFixed(2), (fr - c.ratio >= 0 ? '+' : '−') + Math.abs(fr - c.ratio).toFixed(2), Math.abs(fr - c.ratio) / c.ratio > 0.2 ? 'bad' : 'good']);
+      }
+      if (f.dischF !== null) rows.push([t.rDisch, formatTemp(c.dischF), formatTemp(f.dischF), signed(f.dischF - c.dischF), f.dischF > 225 ? 'bad' : 'good']);
+
+      const table = document.createElement('table');
+      table.className = 'cmp';
+      table.innerHTML = `<thead><tr><th>${t.thParam}</th><th>${t.thTheory}</th><th>${t.thField}</th><th>${t.thDiff}</th></tr></thead><tbody>` +
+        rows.map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="${r[4]}">${esc(r[3])}</td></tr>`).join('') + '</tbody>';
+      out.appendChild(table);
+
+      // Diagnosis
+      const lowSuct = fEvap !== null && fEvap < c.evapF - 5;
+      const highSuct = fEvap !== null && fEvap > c.evapF + 5;
+      const headDelta = c.trans ? (f.discPsia !== null ? (f.discPsia - c.highPsia) / c.highPsia : null) : (fCond !== null ? fCond - c.condF : null);
+      const highHead = headDelta !== null && (c.trans ? headDelta > 0.12 : headDelta > 8);
+      const lowHead = headDelta !== null && (c.trans ? headDelta < -0.12 : headDelta < -8);
+      const msgs = [];
+      if (c.trans) msgs.push(['', t.dTrans]);
+      if (lowSuct && fSh !== null && fSh > c.shF + 6) msgs.push(['warn', t.dLowCharge]);
+      else if (lowSuct) msgs.push(['warn', t.dLowLoad]);
+      if (highSuct && lowHead) msgs.push(['danger', t.dComp]);
+      else {
+        if (highSuct) msgs.push(['warn', t.dHighSuct]);
+        if (lowHead) msgs.push(['warn', t.dLowHead]);
+      }
+      if (highHead && fSc !== null && fSc > c.scF + 5) msgs.push(['warn', t.dOvercharge]);
+      else if (highHead) msgs.push(['warn', t.dCondAir]);
+      if (f.dischF !== null && f.dischF > 225) msgs.push(['danger', t.dDisch]);
+      const anyBad = rows.some(r => r[4] === 'bad');
+      if (!anyBad && msgs.every(m => m[0] === '')) msgs.push(['ok', t.frOk]);
+      msgs.forEach(m => addAlert(out, m[0], m[1]));
+    }
+    function devP(th, fv) {
+      const d = fv - th;
+      const s = state.metric ? `${(Math.abs(d) * 0.0689476).toFixed(1)} bar` : `${Math.round(Math.abs(d))} psi`;
+      return [formatPress(fv), (d >= 0 ? '+' : '−') + s, Math.abs(d) / th > 0.12 ? 'bad' : 'good'];
+    }
+    function signed(dF) {
+      const s = formatDelta(Math.abs(dF));
+      return parseFloat(s) === 0 ? s : (dF >= 0 ? '+' : '−') + s;
+    }
+
+    function convertInputs(toMetric) {
+      const conv = (id, fn) => { const v = num(id); if (v !== null && !isNaN(v)) $(id).value = +fn(v).toFixed(1); };
+      ['rSuctP', 'rDiscP'].forEach(id => conv(id, v => toMetric ? v * 0.0689476 : v / 0.0689476));
+      ['rSuctT', 'rLiqT', 'rDiscT'].forEach(id => conv(id, v => toMetric ? (v - 32) * 5 / 9 : v * 9 / 5 + 32));
+    }
+
+    // ---------------- Language ----------------
+    function applyLang() {
+      const t = T();
+      document.documentElement.lang = state.lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => { const v = t[el.dataset.i18n]; if (typeof v === 'string') el.textContent = v; });
+      $('langEn').classList.toggle('active', state.lang === 'en');
+      $('langEs').classList.toggle('active', state.lang === 'es');
+      $('introHint').textContent = $('intro').open ? t.hide : t.show;
+      updateUnitLabels();
+      updateSimulation();
+      renderQuestions();
+      if (dbState === 'local') $('qStatus').textContent = t.qLocal;
+      else if (!db) $('qStatus').textContent = dbState === 'off' ? t.qOffline : t.qLoading;
+    }
+    function updateUnitLabels() {
+      $('unitToggle').textContent = state.metric ? T().unitsBtnSi : T().unitsBtn;
+      document.querySelectorAll('.u-p').forEach(e => e.textContent = state.metric ? '(bar g)' : '(PSIG)');
+      document.querySelectorAll('.u-t').forEach(e => e.textContent = state.metric ? '(°C)' : '(°F)');
+    }
+
+    // ---------------- Questions (shared db) ----------------
+    let db = null, dbState = 'loading', questions = [];
+    // Local backend (used when the page runs outside Claude, e.g. GitHub Pages)
+    const local = {
+      load() { try { return JSON.parse(store.get('sim.questions') || '[]'); } catch (e) { return []; } },
+      save(arr) { store.set('sim.questions', JSON.stringify(arr)); },
+      refresh() { questions = local.load().sort((a, b) => (b.data.created || 0) - (a.data.created || 0)); renderQuestions(); }
+    };
+    const backend = {
+      async add(id, data) {
+        if (dbState === 'local') { const a = local.load(); a.push({ id, data }); local.save(a); local.refresh(); return; }
+        await db.doc('questions/' + id).set(data);
+      },
+      async toggle(q) {
+        const status = q.data.status === 'answered' ? 'open' : 'answered';
+        if (dbState === 'local') { const a = local.load(); const it = a.find(x => x.id === q.id); if (it) it.data.status = status; local.save(a); local.refresh(); return; }
+        await db.doc('questions/' + q.id).update({ status });
+      }
+    };
+
+    function contextText(q) {
+      const t = T(), s = q.sim || {};
+      if (!s.ref) return '';
+      const r = refrigerants[s.ref];
+      const modeName = { hvac: t.mHvac, medium: `${t.mMed} ${t.mMedS}`, frozen: t.mFro }[s.mode] || s.mode;
+      let txt = `${t.qCtx}: ${modeName} · ${r ? r.name : s.ref} · ${state.metric ? fToC(s.condF).toFixed(1) + ' °C' : s.condF + ' °F'} · SH ${formatDelta(s.shF)} · SC ${formatDelta(s.scF)}`;
+      const f = q.field || {};
+      const parts = [];
+      if (f.suctPsia != null) parts.push(`${t.kLow.split(' (')[0]} ${formatPress(f.suctPsia)}`);
+      if (f.discPsia != null) parts.push(`${t.kHigh.split(' (')[0]} ${formatPress(f.discPsia)}`);
+      if (f.suctF != null) parts.push(`${t.frSuctT} ${formatTemp(f.suctF)}`);
+      if (f.liqF != null) parts.push(`${t.frLiqT} ${formatTemp(f.liqF)}`);
+      if (f.dischF != null) parts.push(`${t.frDiscT} ${formatTemp(f.dischF)}`);
+      if (parts.length) txt += `\n${t.qReadings}: ${parts.join(' · ')}`;
+      return txt;
+    }
+
+    function renderQuestions() {
+      const t = T(), list = $('qList');
+      if (!db && dbState !== 'local') { list.innerHTML = ''; return; }
+      if (!questions.length) { list.innerHTML = `<li class="status">${t.qNone}</li>`; return; }
+      const loc = state.lang === 'es' ? 'es' : 'en';
+      list.innerHTML = questions.map(q => {
+        const d = q.data, done = d.status === 'answered';
+        const when = d.created ? new Date(d.created).toLocaleString(loc, { dateStyle: 'medium', timeStyle: 'short' }) : '';
+        return `<li class="q-item${done ? ' done' : ''}">
+          <div class="q-meta"><span>${esc(d.name || t.qAnon)}${d.area ? ' · ' + esc(d.area) : ''}</span><span>${esc(when)} · ${done ? t.qDone : t.qOpen}</span></div>
+          <div class="q-text">${esc(d.text || '')}</div>
+          <div class="q-ctx" style="white-space:pre-wrap">${esc(contextText(d))}</div>
+          <button class="btn ghost" data-qid="${esc(q.id)}" data-v="${q.version || ''}">${done ? t.qReopen : t.qMarkDone}</button>
+        </li>`;
+      }).join('');
+    }
+
+    async function initDb() {
+      let timer = setTimeout(() => { if (dbState === 'loading') { dbState = 'off'; $('qStatus').textContent = T().qOffline; } }, 10000);
+      try {
+        if (!window.claude || !window.claude.use) {
+          clearTimeout(timer);
+          dbState = 'local';
+          $('qStatus').textContent = T().qLocal;
+          local.refresh();
+          return;
+        }
+        const handle = await window.claude.use('db');
+        if (!handle) throw new Error('no db');
+        db = handle;
+        db.collection('questions').orderBy('created', 'desc').limit(200).onSnapshot(snap => {
+          clearTimeout(timer);
+          dbState = 'on';
+          questions = snap.docs.map(d => ({ id: d.id, data: d.data() }));
+          $('qStatus').textContent = '';
+          renderQuestions();
+        }, () => { clearTimeout(timer); $('qStatus').textContent = T().qErr; });
+      } catch (e) {
+        clearTimeout(timer);
+        dbState = 'off';
+        $('qSubmit').disabled = true;
+        $('qStatus').textContent = T().qOffline;
+      }
+    }
+
+    $('qForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const t = T(), text = $('qText').value.trim();
+      const ready = db || dbState === 'local';
+      if (!text || !ready) { if (!ready) $('qStatus').textContent = t.qOffline; return; }
+      $('qSubmit').disabled = true;
+      $('qStatus').textContent = t.qSaving;
+      const f = readFieldValues();
+      const field = {};
+      Object.keys(f).forEach(k => { if (f[k] !== null && !isNaN(f[k])) field[k] = Math.round(f[k] * 10) / 10; });
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      try {
+        await backend.add(id, {
+          text, name: $('qName').value.trim(), area: $('qArea').value.trim(), status: 'open', created: Date.now(), lang: state.lang,
+          sim: { mode: state.mode, ref: state.ref, condF: +condSlider.value, shF: +shSlider.value, scF: +scSlider.value },
+          field
+        });
+        $('qText').value = '';
+        $('qStatus').textContent = t.qSaved;
+      } catch (err) {
+        $('qStatus').textContent = t.qErr;
+      }
+      $('qSubmit').disabled = false;
+    });
+
+    $('qList').addEventListener('click', async e => {
+      const b = e.target.closest('button[data-qid]');
+      if (!b || (!db && dbState !== 'local')) return;
+      const q = questions.find(x => x.id === b.dataset.qid);
+      if (!q) return;
+      b.disabled = true;
+      try { await backend.toggle(q); }
+      catch (err) { $('qStatus').textContent = T().qErr; b.disabled = false; }
+    });
+
+    $('qCopy').addEventListener('click', async () => {
+      const t = T();
+      const txt = questions.map(q => {
+        const d = q.data;
+        return `[${d.status === 'answered' ? t.qDone : t.qOpen}] ${d.created ? new Date(d.created).toLocaleString() : ''} · ${d.name || t.qAnon}${d.area ? ' · ' + d.area : ''}\n${d.text}\n${contextText(d)}`;
+      }).join('\n\n');
+      try { await navigator.clipboard.writeText(txt || t.qNone); $('qStatus').textContent = t.qCopied; }
+      catch (e) { $('qStatus').textContent = t.qCopyErr; }
+    });
+
+    // ---------------- Auto-tune ----------------
+    const TUNE = {
+      hvac:   { condF: 105, shF: 10, scF: 10, refs: ['R410A', 'R290', 'R134a'] },
+      medium: { condF: 100, shF: 7,  scF: 8,  refs: ['R744', 'R290', 'R134a', 'R717'] },
+      frozen: { condF: 95,  shF: 5,  scF: 10, refs: ['R744', 'R717', 'R404A'] }
+    };
+    function autoTune() {
+      const t = T(), p = TUNE[state.mode];
+      condSlider.value = state.ref === 'R744' ? 80 : p.condF;
+      shSlider.value = p.shF;
+      scSlider.value = p.scF;
+      updateSimulation();
+      const box = $('techAlerts');
+      const refs = p.refs.map(k => refrigerants[k].name).join(', ');
+      const notRec = p.refs.includes(state.ref) ? '' : `<br> ⚠️ ${t.tuneNotRec(refrigerants[state.ref].name)}`;
+      const html = `${t.tuneApplied(t.appNames[state.mode], formatTemp(+condSlider.value), formatDelta(p.shF), formatDelta(p.scF))}<br> ${t.tuneWhy[state.mode]}${state.ref === 'R744' ? '<br> ' + t.tuneCo2 : ''}<br> <em>${t.tuneRefs} ${refs}.</em>${notRec}`;
+      const d = document.createElement('div');
+      d.className = 'alert-box ok';
+      d.innerHTML = html;
+      box.prepend(d);
+    }
+
+    // ---------------- Copy for AI ----------------
+    function buildAiPayload() {
+      const t = T(), c = computeCycle(), f = readFieldValues();
+      const both = {
+        temp: fv => fv == null ? null : { F: Math.round(fv * 10) / 10, C: Math.round(fToC(fv) * 10) / 10 },
+        delta: dv => dv == null ? null : { F: Math.round(dv * 10) / 10, K: Math.round(dv * 5 / 9 * 10) / 10 },
+        press: pa => pa == null ? null : { psig: Math.round((pa - 14.696) * 10) / 10, psia: Math.round(pa * 10) / 10, bar_g: Math.round((pa - 14.696) * 0.0689476 * 100) / 100 }
+      };
+      const textOf = sel => [...document.querySelectorAll(sel)].map(e => e.textContent.trim()).filter(Boolean);
+      const fieldRows = [...document.querySelectorAll('#frOut table tbody tr')].map(tr => {
+        const td = tr.querySelectorAll('td');
+        return { parameter: td[0].textContent, theory: td[1].textContent, field: td[2].textContent, deviation: td[3].textContent, flagged: td[3].classList.contains('bad') };
+      });
+      const hasField = Object.values(f).some(v => v !== null && !isNaN(v));
+      return {
+        simulator: "Refrigeration cycle simulator (vapor compression)",
+        generated: new Date().toLocaleString(),
+        language: state.lang,
+        display_units: state.metric ? "SI (°C, bar gauge)" : "Imperial (°F, PSIG)",
+        application: { key: state.mode, name: t.appNames[state.mode], evaporating_saturation: both.temp(c.evapF) },
+        refrigerant: { key: state.ref, name: c.r.name, ashrae_safety_class: c.r.safety, critical_temperature: both.temp(c.r.critF), cycle: c.trans ? "transcritical" : "subcritical" },
+        inputs: {
+          [c.trans ? "gas_cooler_outlet" : "condensing_saturation"]: both.temp(c.condF),
+          superheat: both.delta(c.shF),
+          subcooling: c.trans ? "not applicable (transcritical)" : both.delta(c.scF)
+        },
+        calculated: {
+          suction_pressure: both.press(c.lowPsia),
+          discharge_pressure: both.press(c.highPsia),
+          compression_ratio: Math.round(c.ratio * 100) / 100,
+          suction_line_temperature: both.temp(c.suctF),
+          liquid_line_temperature: both.temp(c.liqF),
+          discharge_temperature_estimated: both.temp(c.dischF)
+        },
+        simulator_alerts: textOf('#techAlerts .alert-box'),
+        field_readings: hasField ? {
+          measured: { suction_pressure: both.press(f.suctPsia), discharge_pressure: both.press(f.discPsia), suction_line_temperature: both.temp(f.suctF), liquid_line_temperature: both.temp(f.liqF), discharge_line_temperature: both.temp(f.dischF) },
+          comparison_vs_theory: fieldRows,
+          diagnosis_hints: textOf('#frOut .alert-box')
+        } : "none entered",
+        model_notes: "Saturation pressures interpolated from P-T tables; discharge temperature is an ideal-gas estimate with 70% isentropic efficiency; CO2 transcritical high pressure from an optimum gas-cooler pressure correlation."
+      };
+    }
+    async function copyForAi() {
+      const t = T();
+      const text = `${t.aiQ} \n\n${t.aiIntro}\n\n\`\`\`json\n${JSON.stringify(buildAiPayload(), null, 2)}\n\`\`\``;
+      const fb = $('aiFallback');
+      try {
+        await navigator.clipboard.writeText(text);
+        fb.style.display = 'none';
+        $('toolStatus').textContent = t.aiCopied;
+      } catch (e) {
+        fb.value = text;
+        fb.style.display = 'block';
+        fb.focus();
+        fb.select();
+        $('toolStatus').textContent = t.aiBlocked;
+      }
+    }
+    $('btnTune').addEventListener('click', autoTune);
+    $('btnAi').addEventListener('click', copyForAi);
+
+    // ---------------- Events ----------------
+    modeBtns.forEach(btn => btn.addEventListener('click', () => {
+      modeBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.mode = btn.dataset.mode;
+      updateSimulation();
+    }));
+    $('refrigerantSelect').addEventListener('change', e => { state.ref = e.target.value; updateSimulation(); });
+    [condSlider, shSlider, scSlider].forEach(s => s.addEventListener('input', updateSimulation));
+    RIDS.forEach(id => $(id).addEventListener('input', updateReadings));
+    $('rClear').addEventListener('click', () => { RIDS.forEach(id => $(id).value = ''); updateReadings(); });
+    $('unitToggle').addEventListener('click', () => {
+      state.metric = !state.metric;
+      store.set('sim.metric', state.metric ? '1' : '0');
+      convertInputs(state.metric);
+      updateUnitLabels();
+      updateSimulation();
+      renderQuestions();
+    });
+    document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
+      state.lang = b.dataset.lang;
+      store.set('sim.lang', state.lang);
+      applyLang();
+    }));
+    $('intro').addEventListener('toggle', () => {
+      $('introHint').textContent = $('intro').open ? T().hide : T().show;
+      store.set('sim.intro', $('intro').open ? '1' : '0');
+    });
+    if (store.get('sim.intro') === '0') $('intro').open = false;
+
+    applyLang();
+    initDb();
+  }
+  </script>
+</body>
+</html>

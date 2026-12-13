@@ -1,0 +1,38 @@
+# Refrigeration Cycle Simulator · Simulador del Ciclo de Refrigeración
+
+**EN** — Interactive, bilingual (English / Spanish) simulator of the vapor-compression refrigeration cycle for HVAC, medium-temperature and frozen applications.
+
+**ES** — Simulador interactivo y bilingüe (inglés / español) del ciclo de refrigeración por compresión de vapor para HVAC, media temperatura y congelación.
+
+## What it is for · Para qué sirve
+
+| EN | ES |
+|---|---|
+| **Overview** of the cycle for non-specialists | **Visión general** del ciclo para no especialistas |
+| **Validate** expected pressures and temperatures with plant teams | **Validar** presiones y temperaturas esperadas con los equipos de planta |
+| **Spot anomalies**: compare field readings against theory, with likely causes | **Evidenciar anomalías**: comparar lecturas de campo con la teoría, con causas probables |
+| **Log technical questions** together with the operating conditions | **Registrar preguntas técnicas** junto con las condiciones de operación |
+
+## Features · Funciones
+
+- Refrigerants: R-410A, R-134a, R-404A, R-290 (propane), R-717 (ammonia), R-744 (CO₂, subcritical and transcritical).
+- Saturation pressures from P-T tables, with log-pressure interpolation.
+- Estimated discharge temperature, compression ratio and technical alerts (floodback, flash gas, high discharge, vacuum, two-stage).
+- **Auto-tune**: one click sets ideal condensing, superheat and subcooling targets for comfort, medium temp or frozen, and suggests suitable refrigerants. · Un clic fija las metas ideales según la aplicación.
+- **Copy for AI**: copies the full current state (inputs, results, alerts, field readings) as JSON to the clipboard, ready to paste into an AI assistant with your question. · Copia el estado completo en JSON para preguntarle a una IA.
+- Units: °F / PSIG or °C / bar(g).
+- Single `index.html` file with no dependencies.
+
+## Run it · Cómo usarlo
+
+Open `index.html` in any browser, or publish it with **GitHub Pages** (Settings → Pages → Deploy from branch → `main` / root).
+
+Abre `index.html` en cualquier navegador, o publícalo con **GitHub Pages** (Settings → Pages → Deploy from branch → `main` / raíz).
+
+> Questions logged on GitHub Pages are stored only in each visitor's browser. Use **Copy all** to share them.
+> En GitHub Pages las preguntas se guardan solo en el navegador de cada visitante. Usa **Copiar todo** para compartirlas.
+
+## Disclaimer · Aviso
+
+Theoretical values for training and discussion. They do not replace manufacturer data or a qualified technician's diagnosis.
+Valores teóricos para capacitación y discusión. No sustituyen los datos del fabricante ni el diagnóstico de un técnico calificado.
