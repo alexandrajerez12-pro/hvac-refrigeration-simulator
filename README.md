@@ -32,6 +32,16 @@ Abre `index.html` en cualquier navegador, o publícalo con **GitHub Pages** (Set
 > Questions logged on GitHub Pages are stored only in each visitor's browser. Use **Copy all** to share them.
 > En GitHub Pages las preguntas se guardan solo en el navegador de cada visitante. Usa **Copiar todo** para compartirlas.
 
+## Client demos · Demos para clientes
+
+Open the page, click **Prepare a client demo**, type the client's website and (optionally) its name and a logo URL. Copy the generated link, e.g.:
+
+`https://arielroblesgonzalez-ctrl.github.io/hvac-refrigeration-simulator/?for=example.com&name=Example%20Corp`
+
+Whoever opens it first sees a landing page with the client's logo and the note *"This is a demo developed by Ariel Robles for Example Corp."* The logo is taken automatically from the website (apple-touch-icon, then favicon services); if it looks wrong, add `&logo=https://…/logo.png`.
+
+Abre la página, pulsa **Preparar demo para cliente**, escribe el sitio web del cliente y copia el enlace generado. El cliente verá una portada con su logo y la aclaración en inglés.
+
 ## Disclaimer · Aviso
 
 Theoretical values for training and discussion. They do not replace manufacturer data or a qualified technician's diagnosis.

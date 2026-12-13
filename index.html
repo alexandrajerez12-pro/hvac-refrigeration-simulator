@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Simulador Interactivo del Ciclo de Refrigeración y HVAC</title>
-  <meta name="claude:search" content="Bilingual (English/Spanish) interactive vapor-compression refrigeration cycle simulator for HVAC, medium temperature and frozen applications. Pick a refrigerant (R-410A, R-134a, R-404A, propane, ammonia, CO₂), move condensing, superheat and subcooling sliders, compare field readings against theory to spot anomalies, and log technical questions. Dark animated diagram with compressor, condenser, expansion valve and evaporator." />
+  <meta name="claude:search" content="Bilingual (English/Spanish) interactive vapor-compression refrigeration cycle simulator for HVAC, medium temperature and frozen applications. Pick a refrigerant (R-410A, R-134a, R-404A, propane, ammonia, CO₂), move condensing, superheat and subcooling sliders, compare field readings against theory to spot anomalies, and log technical questions. Can be personalized as a client demo landing page with the client's logo. Dark animated diagram with compressor, condenser, expansion valve and evaporator." />
   <style>
     :root {
       --bg-dark: #0f172a;
@@ -82,6 +82,35 @@
     .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 6px; }
     .tools .btn { width: 100%; padding: 10px 8px; font-size: 0.82rem; }
     #aiFallback { display: none; margin-top: 10px; min-height: 160px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+    /* Client demo */
+    .client-badge { display: flex; align-items: center; gap: 10px; background: #f8fafc; color: #0f172a; border-radius: 10px; padding: 6px 12px 6px 6px; }
+    .client-badge[hidden], #landing[hidden], #setup[hidden] { display: none; }
+    .logo-box { width: 40px; height: 40px; border-radius: 8px; background: #fff; display: grid; place-items: center; overflow: hidden; flex: none; }
+    .logo-box img { width: 100%; height: 100%; object-fit: contain; }
+    .logo-box .initials { font-weight: 800; color: #0f172a; font-size: 1rem; }
+    .client-badge small { display: block; font-size: 0.7rem; color: #475569; }
+    .client-badge b { font-size: 0.9rem; }
+    #landing { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: radial-gradient(circle at 30% 20%, #0c4a6e 0%, #0f172a 55%, #020617 100%); display: grid; place-items: center; padding: 24px; }
+    .land-card { max-width: 720px; width: 100%; text-align: center; }
+    .land-logos { display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 28px; }
+    .land-logos .logo-box { width: 120px; height: 120px; border-radius: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); padding: 10px; }
+    .land-logos .logo-box .initials { font-size: 2.4rem; }
+    .land-x { color: #7dd3fc; font-size: 1.6rem; font-weight: 300; }
+    .land-sim { width: 120px; height: 120px; border-radius: 22px; background: #1e293b; border: 1px solid #334155; display: grid; place-items: center; }
+    .land-sim svg { background: none; border: 0; width: 70px; height: 70px; }
+    #landing h2 { font-size: clamp(1.8rem, 4.5vw, 2.8rem); line-height: 1.1; color: #f8fafc; margin-bottom: 14px; }
+    #landing .land-lead { color: #cbd5e1; font-size: 1.05rem; line-height: 1.5; margin: 0 auto 22px; max-width: 60ch; }
+    .land-disclaimer { background: rgba(15,23,42,0.7); border: 1px solid #334155; border-radius: 12px; padding: 14px 18px; color: #e2e8f0; font-size: 0.95rem; line-height: 1.5; margin: 0 auto 26px; max-width: 60ch; }
+    .land-disclaimer b { color: #7dd3fc; }
+    .land-fine { color: #64748b; font-size: 0.75rem; margin-top: 18px; }
+    #landing .btn { font-size: 1.05rem; padding: 14px 30px; }
+    #setup { position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,0.8); display: grid; place-items: center; padding: 20px; overflow-y: auto; }
+    #setup .card { max-width: 560px; width: 100%; }
+    .setup-preview { display: flex; align-items: center; gap: 14px; background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 14px; }
+    .setup-preview .logo-box { width: 64px; height: 64px; }
+    #setupLink { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+    footer { max-width: 1200px; width: 100%; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 0.8rem; color: var(--text-muted); }
+    footer .btn { min-height: 38px; padding: 8px 14px; font-size: 0.8rem; }
     /* Field readings */
     .read-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     @media (max-width: 520px) { .read-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -116,6 +145,10 @@
       <p data-i18n="subtitle">Desuperheating, subcooling and operating pressures, visualized</p>
     </div>
     <div class="top-actions">
+      <div class="client-badge" id="clientBadge" hidden>
+        <div class="logo-box" id="badgeLogo"></div>
+        <div><small data-i18n="demoFor">Demo prepared for</small><b id="badgeName"></b></div>
+      </div>
       <div class="lang" role="group" aria-label="Language">
         <button id="langEn" data-lang="en">EN</button>
         <button id="langEs" data-lang="es">ES</button>
@@ -341,6 +374,55 @@
     </div>
   </div>
 
+  <footer>
+    <span id="footerBy">Developed by Ariel Robles</span>
+    <button class="btn ghost" id="openSetup" data-i18n="setupOpen">Prepare a client demo</button>
+  </footer>
+
+  <!-- Client landing -->
+  <div id="landing" hidden role="dialog" aria-modal="true" aria-labelledby="landTitle">
+    <div class="land-card">
+      <div class="land-logos">
+        <div class="logo-box" id="landLogo"></div>
+        <span class="land-x">×</span>
+        <div class="land-sim" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="34" fill="none" stroke="#38bdf8" stroke-width="7" stroke-dasharray="40 14" />
+            <circle cx="50" cy="16" r="7" fill="#ef4444" /><circle cx="84" cy="50" r="7" fill="#f97316" />
+            <circle cx="50" cy="84" r="7" fill="#06b6d4" /><circle cx="16" cy="50" r="7" fill="#a855f7" />
+          </svg>
+        </div>
+      </div>
+      <h2 id="landTitle"></h2>
+      <p class="land-lead" data-i18n="landLead">An interactive refrigeration-cycle simulator to align operators, technicians and managers: overview, validation with plant teams, anomaly detection and a technical questions log.</p>
+      <p class="land-disclaimer" id="landDisclaimer"></p>
+      <button class="btn" id="landEnter" data-i18n="landEnter">Enter the simulator</button>
+      <p class="land-fine" id="landFine"></p>
+    </div>
+  </div>
+
+  <!-- Demo setup (for the presenter) -->
+  <div id="setup" hidden role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="card">
+      <h2 id="setupTitle" data-i18n="setupTitle">Prepare a client demo</h2>
+      <p class="lead" data-i18n="setupLead">Enter the client's website. The logo is taken from it automatically and a personalized link is created for that company.</p>
+      <div class="field"><label for="setupSite" data-i18n="setupSite">Client website</label><input type="text" id="setupSite" placeholder="example.com" autocomplete="off" /></div>
+      <div class="field" style="margin-top:12px"><label for="setupName" data-i18n="setupName">Company name (optional)</label><input type="text" id="setupName" maxlength="80" autocomplete="off" /></div>
+      <div class="field" style="margin-top:12px"><label for="setupLogo" data-i18n="setupLogo">Logo image URL (optional, if the automatic one looks wrong)</label><input type="text" id="setupLogo" placeholder="https://…/logo.png" autocomplete="off" /></div>
+      <div class="setup-preview">
+        <div class="logo-box" id="setupLogoBox"></div>
+        <div id="setupPreviewText" style="font-size:0.9rem;color:#cbd5e1"></div>
+      </div>
+      <div class="field" style="margin-top:12px"><label for="setupLink" data-i18n="setupLink">Demo link to send</label><input type="text" id="setupLink" readonly /></div>
+      <div class="row">
+        <button class="btn" id="setupCopy" data-i18n="setupCopy">Copy link</button>
+        <button class="btn ghost" id="setupOpenDemo" data-i18n="setupOpenDemo">Open demo</button>
+        <button class="btn ghost" id="setupClose" data-i18n="setupClose">Close</button>
+        <span class="status" id="setupStatus"></span>
+      </div>
+    </div>
+  </div>
+
   <script>
   {
     // ---------------- i18n ----------------
@@ -440,7 +522,15 @@
         aiBlocked: "The browser blocked the clipboard: select the text below and copy it manually.",
         aiIntro: "I am analyzing a vapor-compression refrigeration cycle with an interactive simulator. Below is the full current state (inputs, calculated values, alerts and field readings vs. theory) in JSON. Please answer as a refrigeration engineer, point out anything inconsistent, and use the units shown.",
         aiQ: "MY QUESTION:",
-        appNames: { hvac: "HVAC comfort", medium: "Medium-temperature refrigeration", frozen: "Frozen / low temperature" }
+        appNames: { hvac: "HVAC comfort", medium: "Medium-temperature refrigeration", frozen: "Frozen / low temperature" },
+        demoFor: "Demo prepared for", landTitle: n => `Refrigeration simulator for ${n}`, landEnter: "Enter the simulator",
+        landLead: "An interactive refrigeration-cycle simulator to align operators, technicians and managers: overview, validation with plant teams, anomaly detection and a technical questions log.",
+        setupOpen: "Prepare a client demo", setupTitle: "Prepare a client demo",
+        setupLead: "Enter the client's website. The logo is taken from it automatically and a personalized link is created for that company.",
+        setupSite: "Client website", setupName: "Company name (optional)", setupLogo: "Logo image URL (optional, if the automatic one looks wrong)",
+        setupLink: "Demo link to send", setupCopy: "Copy link", setupOpenDemo: "Open demo", setupClose: "Close",
+        setupNeed: "Enter a website first.", setupCopied: "Link copied.", setupCopyErr: "Copy blocked: select the link and copy it manually.",
+        setupPreview: n => `Landing will say: “This is a demo developed by Ariel Robles for ${n}.”`
       },
       es: {
         title: "Simulador Termodinámico: HVAC, Media Temp. y Frozen",
@@ -537,7 +627,15 @@
         aiBlocked: "El navegador bloqueó el portapapeles: selecciona el texto de abajo y cópialo a mano.",
         aiIntro: "Estoy analizando un ciclo de refrigeración por compresión de vapor con un simulador interactivo. Abajo está el estado actual completo (entradas, valores calculados, alertas y lecturas de campo vs. teoría) en JSON. Responde como ingeniero de refrigeración, señala cualquier incoherencia y usa las unidades indicadas.",
         aiQ: "MI PREGUNTA:",
-        appNames: { hvac: "HVAC confort", medium: "Refrigeración media temperatura", frozen: "Congelación / baja temperatura" }
+        appNames: { hvac: "HVAC confort", medium: "Refrigeración media temperatura", frozen: "Congelación / baja temperatura" },
+        demoFor: "Demo preparada para", landTitle: n => `Simulador de refrigeración para ${n}`, landEnter: "Entrar al simulador",
+        landLead: "Un simulador interactivo del ciclo de refrigeración para alinear operadores, técnicos y gerentes: visión general, validación con planta, detección de anomalías y registro de preguntas técnicas.",
+        setupOpen: "Preparar demo para cliente", setupTitle: "Preparar demo para cliente",
+        setupLead: "Escribe el sitio web del cliente. El logo se toma de ahí automáticamente y se crea un enlace personalizado para esa empresa.",
+        setupSite: "Sitio web del cliente", setupName: "Nombre de la empresa (opcional)", setupLogo: "URL de imagen del logo (opcional, si el automático no se ve bien)",
+        setupLink: "Enlace de la demo para enviar", setupCopy: "Copiar enlace", setupOpenDemo: "Abrir demo", setupClose: "Cerrar",
+        setupNeed: "Primero escribe un sitio web.", setupCopied: "Enlace copiado.", setupCopyErr: "Copia bloqueada: selecciona el enlace y cópialo a mano.",
+        setupPreview: n => `La portada dirá: “This is a demo developed by Ariel Robles for ${n}.”`
       }
     };
 
@@ -788,6 +886,8 @@
       updateUnitLabels();
       updateSimulation();
       renderQuestions();
+      renderClient();
+      if (!$('setup').hidden) updateSetup();
       if (dbState === 'local') $('qStatus').textContent = t.qLocal;
       else if (!db) $('qStatus').textContent = dbState === 'off' ? t.qOffline : t.qLoading;
     }
@@ -962,6 +1062,7 @@
       const hasField = Object.values(f).some(v => v !== null && !isNaN(v));
       return {
         simulator: "Refrigeration cycle simulator (vapor compression)",
+        prepared_for: client ? client.name : undefined,
         generated: new Date().toLocaleString(),
         language: state.lang,
         display_units: state.metric ? "SI (°C, bar gauge)" : "Imperial (°F, PSIG)",
@@ -1007,6 +1108,116 @@
     }
     $('btnTune').addEventListener('click', autoTune);
     $('btnAi').addEventListener('click', copyForAi);
+
+    // ---------------- Client demo (landing) ----------------
+    const AUTHOR = 'Ariel Robles';
+    function cleanDomain(v) {
+      const d = String(v || '').trim().toLowerCase().replace(/^[a-z]+:\/\//, '').split(/[\/?#]/)[0].replace(/^www\./, '');
+      return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d) ? d : '';
+    }
+    function nameFromDomain(d) {
+      const parts = d.split('.');
+      const core = parts.length > 2 && parts[parts.length - 2].length <= 3 ? parts[parts.length - 3] : parts[parts.length - 2];
+      return core.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    }
+    const safeUrl = u => /^https:\/\/[^\s"'<>]+$/i.test(u || '') ? u : '';
+    function logoSources(domain, override) {
+      return [safeUrl(override), `https://${domain}/apple-touch-icon.png`, `https://www.${domain}/apple-touch-icon.png`,
+        `https://www.google.com/s2/favicons?domain=${domain}&sz=256`, `https://icons.duckduckgo.com/ip3/${domain}.ico`].filter(Boolean);
+    }
+    function setLogo(box, c) {
+      const initials = () => {
+        box.innerHTML = '';
+        const s = document.createElement('span');
+        s.className = 'initials';
+        s.textContent = c.name.split(/\s+/).map(w => w[0] || '').join('').slice(0, 3).toUpperCase();
+        box.appendChild(s);
+      };
+      initials();
+      if (!c.domain) return;
+      const srcs = logoSources(c.domain, c.logo);
+      let i = 0;
+      const img = new Image();
+      img.alt = c.name + ' logo';
+      img.referrerPolicy = 'no-referrer';
+      const next = () => { if (i >= srcs.length) return initials(); img.src = srcs[i++]; };
+      img.onload = () => { if (img.naturalWidth < 24) return next(); box.innerHTML = ''; box.appendChild(img); };
+      img.onerror = next;
+      next();
+    }
+    const params = new URLSearchParams(location.search);
+    const client = (() => {
+      const domain = cleanDomain(params.get('for'));
+      if (!domain) return null;
+      const name = (params.get('name') || '').trim().slice(0, 80) || nameFromDomain(domain);
+      return { domain, name, logo: params.get('logo') || '' };
+    })();
+    function renderClient() {
+      if (!client) return;
+      const t = T();
+      $('clientBadge').hidden = false;
+      $('badgeName').textContent = client.name;
+      $('landTitle').textContent = t.landTitle(client.name);
+      $('landDisclaimer').innerHTML = `This is a demo developed by <b>${esc(AUTHOR)}</b> for <b>${esc(client.name)}</b>.`;
+      $('landFine').textContent = `Prepared for ${client.name} (${client.domain}). Logos and trademarks belong to their respective owners; this demo is not affiliated with or endorsed by ${client.name}.`;
+      $('footerBy').textContent = `This is a demo developed by ${AUTHOR} for ${client.name}.`;
+      document.title = `Refrigeration Simulator · Demo for ${client.name}`;
+    }
+    if (client) {
+      setLogo($('badgeLogo'), client);
+      setLogo($('landLogo'), client);
+      let seen = false;
+      try { seen = sessionStorage.getItem('sim.landing.' + client.domain) === '1'; } catch (e) {}
+      if (!seen) { $('landing').hidden = false; $('landEnter').focus(); }
+    }
+    $('landEnter').addEventListener('click', () => {
+      $('landing').hidden = true;
+      try { sessionStorage.setItem('sim.landing.' + client.domain, '1'); } catch (e) {}
+    });
+
+    // Setup dialog (for the presenter)
+    let setupTimer = null;
+    function setupClient() {
+      const domain = cleanDomain($('setupSite').value);
+      if (!domain) return null;
+      return { domain, name: $('setupName').value.trim() || nameFromDomain(domain), logo: safeUrl($('setupLogo').value.trim()) };
+    }
+    function setupLinkFor(c) {
+      const u = new URL(location.href);
+      u.search = ''; u.hash = '';
+      u.searchParams.set('for', c.domain);
+      if ($('setupName').value.trim()) u.searchParams.set('name', c.name);
+      if (c.logo) u.searchParams.set('logo', c.logo);
+      return u.toString();
+    }
+    function updateSetup() {
+      const c = setupClient(), t = T();
+      clearTimeout(setupTimer);
+      if (!c) { $('setupLink').value = ''; $('setupPreviewText').textContent = t.setupNeed; $('setupLogoBox').innerHTML = ''; return; }
+      $('setupLink').value = setupLinkFor(c);
+      $('setupPreviewText').textContent = t.setupPreview(c.name);
+      setupTimer = setTimeout(() => setLogo($('setupLogoBox'), c), 400);
+    }
+    ['setupSite', 'setupName', 'setupLogo'].forEach(id => $(id).addEventListener('input', updateSetup));
+    const openSetup = () => { $('setup').hidden = false; updateSetup(); $('setupSite').focus(); };
+    $('openSetup').addEventListener('click', openSetup);
+    $('setupClose').addEventListener('click', () => { $('setup').hidden = true; });
+    $('setup').addEventListener('click', e => { if (e.target.id === 'setup') $('setup').hidden = true; });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') $('setup').hidden = true; });
+    $('setupCopy').addEventListener('click', async () => {
+      const t = T(), link = $('setupLink').value;
+      if (!link) { $('setupStatus').textContent = t.setupNeed; return; }
+      try { await navigator.clipboard.writeText(link); $('setupStatus').textContent = t.setupCopied; }
+      catch (e) { $('setupLink').select(); $('setupStatus').textContent = t.setupCopyErr; }
+    });
+    $('setupOpenDemo').addEventListener('click', () => {
+      const link = $('setupLink').value;
+      if (!link) { $('setupStatus').textContent = T().setupNeed; return; }
+      location.href = link;
+    });
+    if (location.hash === '#setup') openSetup();
+    // Inside claude.ai the page cannot load remote logos or read ?for= links: hide the demo setup there
+    if (window.claude) $('openSetup').hidden = true;
 
     // ---------------- Events ----------------
     modeBtns.forEach(btn => btn.addEventListener('click', () => {
