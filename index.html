@@ -13,13 +13,40 @@
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --accent: #38bdf8;
+      --page-max: 1200px;
     }
+    body.wide { --page-max: 1640px; }
     * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { background-color: var(--bg-dark); color: var(--text-main); padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: clip; }
-    .container { max-width: 1200px; width: 100%; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; }
-    .lower { max-width: 1200px; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
+    .container { max-width: var(--page-max); width: 100%; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .container.has-extras { grid-template-columns: 320px minmax(0, 1fr) 400px; }
+    .extras { display: grid; gap: 20px; align-content: start; }
+    .extras[hidden], .extras > .card[hidden], #detail[hidden] { display: none; }
+    @media (max-width: 1300px) { .container.has-extras { grid-template-columns: 320px minmax(0, 1fr); } .container.has-extras .extras { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); } }
+    .sec-bar { max-width: var(--page-max); width: 100%; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; font-size: 0.85rem; color: var(--text-muted); }
+    .chip { background: #0f172a; border: 1px dashed var(--border); color: var(--text-muted); border-radius: 999px; padding: 8px 14px; min-height: 40px; font-weight: 600; font-size: 0.82rem; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); color: var(--text-main); }
+    .chip[aria-pressed="true"] { border-style: solid; border-color: var(--accent); background: rgba(56,189,248,0.15); color: var(--accent); }
+    .card-head { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+    .x-btn { background: none; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; width: 36px; height: 36px; cursor: pointer; font-size: 1.1rem; flex: none; }
+    .x-btn:hover { color: var(--text-main); border-color: var(--accent); }
+    body.anim .extras > .card { animation: alertIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .diagram { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #0b1120; }
+    .diagram svg { border: 0; border-radius: 0; display: block; }
+    #detail { margin-top: 14px; background: #0b1120; border: 1px solid #38bdf8; border-radius: 10px; padding: 16px 18px; }
+    body.anim #detail { animation: tipIn 0.3s ease both; }
+    #detail h3 { font-size: 1rem; color: var(--accent); }
+    #detail h4 { font-size: 0.8rem; color: #7dd3fc; text-transform: none; margin: 14px 0 6px; }
+    #detail p, #detail li { font-size: 0.86rem; line-height: 1.5; color: #e2e8f0; }
+    .detail-msg { margin-top: 10px; }
+    .detail-steps ul { margin-left: 18px; } .detail-steps li { margin: 5px 0; }
+    .detail-steps .rec-table { max-width: 560px; }
+    .detail-ctx { font-family: ui-monospace, Consolas, monospace; font-size: 0.78rem !important; color: #94a3b8 !important; }
+    .detail-refs { margin-left: 20px; } .detail-refs li { font-size: 0.8rem !important; color: #cbd5e1 !important; }
+    .tip-click { margin-top: 6px; font-size: 0.72rem; color: #7dd3fc; font-weight: 600; }
+    .lower { max-width: var(--page-max); width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
     @media (max-width: 900px) { .container, .lower { grid-template-columns: minmax(0, 1fr); } }
-    header { max-width: 1200px; width: 100%; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
+    header { max-width: var(--page-max); width: 100%; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
     header h1 { font-size: 1.5rem; color: var(--accent); }
     header p { font-size: 0.9rem; color: var(--text-muted); }
     .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -32,7 +59,7 @@
     .card .lead { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45; }
 
     /* Executive intro */
-    .intro { max-width: 1200px; width: 100%; margin-bottom: 20px; background: linear-gradient(135deg, #0c4a6e 0%, #1e293b 70%); border: 1px solid #0369a1; border-radius: 12px; padding: 20px 22px; }
+    .intro { max-width: var(--page-max); width: 100%; margin-bottom: 20px; background: linear-gradient(135deg, #0c4a6e 0%, #1e293b 70%); border: 1px solid #0369a1; border-radius: 12px; padding: 20px 22px; }
     .intro summary { cursor: pointer; font-size: 1.15rem; font-weight: 700; color: #e0f2fe; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
     .intro summary::-webkit-details-marker { display: none; }
     .intro summary .toggle-hint { font-size: 0.8rem; font-weight: 600; color: #7dd3fc; }
@@ -76,7 +103,6 @@
     .tip li { margin: 5px 0; }
     .tip li b { color: #f8fafc; }
     .tip-fine { margin-top: 8px; font-size: 0.7rem; color: #64748b; }
-    .alert-box.open .tip { display: block; }
     @media (hover: hover) { .alert-box:hover .tip { display: block; } }
     body.anim .alert-box { animation: alertIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
     body.anim .alert-box.warn { animation: alertIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both, warnShake 0.5s ease 0.5s 1; }
@@ -102,12 +128,12 @@
     body.anim .alert-box.rec { animation: alertIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both, recGlow 2.8s ease-in-out 0.5s 2; }
     @keyframes recGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(168,85,247,0); } 50% { box-shadow: 0 0 0 3px rgba(168,85,247,0.25), 0 0 18px rgba(168,85,247,0.35); } }
     .alert-box.ok { background: rgba(34,197,94,0.1); border-color: #22c55e; color: #bbf7d0; }
-    .svg-wrapper { display: flex; flex-direction: column; justify-content: space-between; }
+    .svg-wrapper { display: flex; flex-direction: column; }
     svg { width: 100%; height: auto; max-height: 540px; background: #0b1120; border-radius: 10px; border: 1px solid var(--border); }
-    .legend { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 15px; font-size: 0.8rem; color: var(--text-muted); justify-content: center; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 9px 14px; font-size: 0.78rem; color: var(--text-muted); border-top: 1px solid var(--border); background: #0f172a; }
     .legend-item { display: flex; align-items: center; gap: 6px; }
     .dot { width: 12px; height: 12px; border-radius: 50%; }
-    .disclaimer { margin-top: 12px; font-size: 0.72rem; color: var(--text-muted); text-align: center; }
+    .disclaimer { margin-top: 10px; font-size: 0.72rem; color: var(--text-muted); }
     .flow-line { stroke-dasharray: 10, 10; animation: flowAnim 1s linear infinite; }
     @keyframes flowAnim { to { stroke-dashoffset: -20; } }
     @media (prefers-reduced-motion: reduce) { .flow-line { animation: none; } }
@@ -145,7 +171,7 @@
     .setup-preview { display: flex; align-items: center; gap: 14px; background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 14px; }
     .setup-preview .logo-box { width: 64px; height: 64px; }
     #setupLink { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
-    footer { max-width: 1200px; width: 100%; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 0.8rem; color: var(--text-muted); }
+    footer { max-width: var(--page-max); width: 100%; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 0.8rem; color: var(--text-muted); }
     footer .btn { min-height: 38px; padding: 8px 14px; font-size: 0.8rem; }
     /* Field readings */
     .read-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -206,7 +232,13 @@
     <p class="fine" data-i18n="introFine">Values are theoretical references for training and discussion. They do not replace manufacturer data or a qualified technician's diagnosis.</p>
   </details>
 
-  <div class="container">
+  <div class="sec-bar">
+    <span data-i18n="secLabel">Extra sections:</span>
+    <button class="chip" data-sec="readings" aria-pressed="false" data-i18n="secReadings">＋ Field readings vs. theory</button>
+    <button class="chip" data-sec="questions" aria-pressed="false" data-i18n="secQuestions">＋ Technical questions log</button>
+  </div>
+
+  <div class="container" id="mainGrid">
     <!-- Controls -->
     <div class="card">
       <div class="control-group">
@@ -287,6 +319,7 @@
 
     <!-- SVG diagram -->
     <div class="card svg-wrapper">
+      <div class="diagram">
       <svg viewBox="0 0 800 500" id="cycleSvg">
         <defs>
           <linearGradient id="condGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -368,46 +401,55 @@
         <div class="legend-item"><span class="dot" style="background:#06b6d4"></span><span data-i18n="lg5">Cold mix</span></div>
         <div class="legend-item"><span class="dot" style="background:#a855f7"></span><span data-i18n="lg6">Suction vapor</span></div>
       </div>
+      </div>
+
+      <!-- Detailed breakdown, opened from "How to handle" -->
+      <section id="detail" hidden aria-live="polite">
+        <div class="card-head"><h3 data-i18n="detailTitle">Detailed breakdown</h3><button class="x-btn" id="detailClose" aria-label="Close">×</button></div>
+        <div class="status" id="detailStatus"></div>
+        <div id="detailBody"></div>
+      </section>
       <p class="disclaimer" data-i18n="disclaimer">Saturation pressures interpolated from P-T tables. Discharge temperature is an ideal-gas estimate with 70% isentropic efficiency: for learning, not field diagnosis.</p>
     </div>
-  </div>
 
-  <div class="lower">
-    <!-- Field readings vs theory -->
-    <div class="card">
-      <h2 data-i18n="frTitle">Field readings vs. theory</h2>
-      <p class="lead" data-i18n="frLead">Type what the gauges and thermometers show on the real equipment. Uses the application and refrigerant selected above; leave blank what you did not measure.</p>
-      <div class="read-grid">
-        <div class="field"><label for="rSuctP"><span data-i18n="frSuctP">Suction pressure</span> <span class="unit u-p"></span></label><input type="number" id="rSuctP" step="any" inputmode="decimal" /></div>
-        <div class="field"><label for="rDiscP"><span data-i18n="frDiscP">Discharge / head pressure</span> <span class="unit u-p"></span></label><input type="number" id="rDiscP" step="any" inputmode="decimal" /></div>
-        <div class="field"><label for="rSuctT"><span data-i18n="frSuctT">Suction line temp.</span> <span class="unit u-t"></span></label><input type="number" id="rSuctT" step="any" inputmode="decimal" /></div>
-        <div class="field"><label for="rLiqT"><span data-i18n="frLiqT">Liquid line temp.</span> <span class="unit u-t"></span></label><input type="number" id="rLiqT" step="any" inputmode="decimal" /></div>
-        <div class="field"><label for="rDiscT"><span data-i18n="frDiscT">Discharge line temp.</span> <span class="unit u-t"></span></label><input type="number" id="rDiscT" step="any" inputmode="decimal" /></div>
-      </div>
-      <div class="row">
-        <button class="btn ghost" id="rClear" data-i18n="frClear">Clear readings</button>
-      </div>
-      <div id="frOut"><div id="frTable"></div><div id="frAlerts"></div></div>
-    </div>
-
-    <!-- Questions log -->
-    <div class="card">
-      <h2 data-i18n="qTitle">Technical questions log</h2>
-      <p class="lead" data-i18n="qLead">Each question is saved with the current simulator conditions and any field readings, and is visible to everyone who opens this page.</p>
-      <form id="qForm">
+    <!-- Optional extra sections, shown beside the diagram -->
+    <aside class="extras" id="extras" hidden>
+      <!-- Field readings vs theory -->
+      <div class="card" id="secReadings" hidden>
+        <div class="card-head"><h2 data-i18n="frTitle">Field readings vs. theory</h2><button class="x-btn" data-close="readings" aria-label="Close">×</button></div>
+        <p class="lead" data-i18n="frLead">Type what the gauges and thermometers show on the real equipment. Uses the application and refrigerant selected above; leave blank what you did not measure.</p>
         <div class="read-grid">
-          <div class="field"><label for="qName" data-i18n="qName">Your name (optional)</label><input type="text" id="qName" maxlength="80" /></div>
-          <div class="field"><label for="qArea" data-i18n="qArea">Area / equipment</label><input type="text" id="qArea" maxlength="120" /></div>
+          <div class="field"><label for="rSuctP"><span data-i18n="frSuctP">Suction pressure</span> <span class="unit u-p"></span></label><input type="number" id="rSuctP" step="any" inputmode="decimal" /></div>
+          <div class="field"><label for="rDiscP"><span data-i18n="frDiscP">Discharge / head pressure</span> <span class="unit u-p"></span></label><input type="number" id="rDiscP" step="any" inputmode="decimal" /></div>
+          <div class="field"><label for="rSuctT"><span data-i18n="frSuctT">Suction line temp.</span> <span class="unit u-t"></span></label><input type="number" id="rSuctT" step="any" inputmode="decimal" /></div>
+          <div class="field"><label for="rLiqT"><span data-i18n="frLiqT">Liquid line temp.</span> <span class="unit u-t"></span></label><input type="number" id="rLiqT" step="any" inputmode="decimal" /></div>
+          <div class="field"><label for="rDiscT"><span data-i18n="frDiscT">Discharge line temp.</span> <span class="unit u-t"></span></label><input type="number" id="rDiscT" step="any" inputmode="decimal" /></div>
         </div>
-        <div class="field" style="margin-top:12px"><label for="qText" data-i18n="qText">Question</label><textarea id="qText" maxlength="2000" required></textarea></div>
         <div class="row">
-          <button class="btn" type="submit" id="qSubmit" data-i18n="qSubmit">Save question</button>
-          <button class="btn ghost" type="button" id="qCopy" data-i18n="qCopy">Copy all</button>
-          <span class="status" id="qStatus"></span>
+          <button class="btn ghost" id="rClear" data-i18n="frClear">Clear readings</button>
         </div>
-      </form>
-      <ul class="q-list" id="qList"></ul>
-    </div>
+        <div id="frOut"><div id="frTable"></div><div id="frAlerts"></div></div>
+      </div>
+
+      <!-- Questions log -->
+      <div class="card" id="secQuestions" hidden>
+        <div class="card-head"><h2 data-i18n="qTitle">Technical questions log</h2><button class="x-btn" data-close="questions" aria-label="Close">×</button></div>
+        <p class="lead" data-i18n="qLead">Each question is saved with the current simulator conditions and any field readings, and is visible to everyone who opens this page.</p>
+        <form id="qForm">
+          <div class="read-grid">
+            <div class="field"><label for="qName" data-i18n="qName">Your name (optional)</label><input type="text" id="qName" maxlength="80" /></div>
+            <div class="field"><label for="qArea" data-i18n="qArea">Area / equipment</label><input type="text" id="qArea" maxlength="120" /></div>
+          </div>
+          <div class="field" style="margin-top:12px"><label for="qText" data-i18n="qText">Question</label><textarea id="qText" maxlength="2000" required></textarea></div>
+          <div class="row">
+            <button class="btn" type="submit" id="qSubmit" data-i18n="qSubmit">Save question</button>
+            <button class="btn ghost" type="button" id="qCopy" data-i18n="qCopy">Copy all</button>
+            <span class="status" id="qStatus"></span>
+          </div>
+        </form>
+        <ul class="q-list" id="qList"></ul>
+      </div>
+    </aside>
   </div>
 
   <footer>
@@ -567,7 +609,10 @@
         setupSite: "Client website", setupName: "Company name (optional)", setupLogo: "Logo image URL (optional, if the automatic one looks wrong)",
         setupLink: "Demo link to send", setupCopy: "Copy link", setupOpenDemo: "Open demo", setupClose: "Close",
         setupNeed: "Enter a website first.", setupCopied: "Link copied.", setupCopyErr: "Copy blocked: select the link and copy it manually.",
-        tipBtn: "How to handle", tipTitle: "How to handle it", tipFine: "Typical reference values. Always follow the manufacturer's manual and local codes.",
+        tipBtn: "How to handle", tipClick: "Click for the full breakdown below the diagram ↓",
+        detailTitle: "Detailed breakdown", dWhy: "Why it matters", dSteps: "What to do, check and track", dCtx: "Conditions when opened", dRefs: "Technical references",
+        detailGone: "This condition is no longer active with the current settings; the breakdown below is kept for reference.",
+        secLabel: "Extra sections:", secReadings: "＋ Field readings vs. theory", secQuestions: "＋ Technical questions log", tipTitle: "How to handle it", tipFine: "Typical reference values. Always follow the manufacturer's manual and local codes.",
         setupAnim: "Animated alerts (pulse and slide-in)",
         setupPreview: n => `Landing will say: “This is a demo developed by Ariel Robles for ${n}.”`
       },
@@ -674,7 +719,10 @@
         setupSite: "Sitio web del cliente", setupName: "Nombre de la empresa (opcional)", setupLogo: "URL de imagen del logo (opcional, si el automático no se ve bien)",
         setupLink: "Enlace de la demo para enviar", setupCopy: "Copiar enlace", setupOpenDemo: "Abrir demo", setupClose: "Cerrar",
         setupNeed: "Primero escribe un sitio web.", setupCopied: "Enlace copiado.", setupCopyErr: "Copia bloqueada: selecciona el enlace y cópialo a mano.",
-        tipBtn: "Cómo actuar", tipTitle: "Cómo actuar", tipFine: "Valores de referencia típicos. Sigue siempre el manual del fabricante y la normativa local.",
+        tipBtn: "Cómo actuar", tipClick: "Haz clic para ver el desglose completo debajo del diagrama ↓",
+        detailTitle: "Desglose detallado", dWhy: "Por qué importa", dSteps: "Qué hacer, revisar y dar seguimiento", dCtx: "Condiciones al abrirlo", dRefs: "Referencias técnicas",
+        detailGone: "Esta condición ya no está activa con los ajustes actuales; el desglose se mantiene como referencia.",
+        secLabel: "Secciones extra:", secReadings: "＋ Lecturas de campo vs. teoría", secQuestions: "＋ Registro de preguntas técnicas", tipTitle: "Cómo actuar", tipFine: "Valores de referencia típicos. Sigue siempre el manual del fabricante y la normativa local.",
         setupAnim: "Advertencias animadas (pulso y entrada deslizante)",
         setupPreview: n => `La portada dirá: “This is a demo developed by Ariel Robles for ${n}.”`
       }
@@ -1138,10 +1186,96 @@
       return out;
     }
 
+    // ---------------- Detailed breakdown (click on "How to handle") ----------------
+    const REFS = {
+      ashrae15: "ANSI/ASHRAE Standard 15 — Safety Standard for Refrigeration Systems",
+      ashrae34: "ANSI/ASHRAE Standard 34 — Designation and Safety Classification of Refrigerants",
+      hbRef: "ASHRAE Handbook — Refrigeration (ammonia, CO₂ and halocarbon system practices; lubricants)",
+      hbFund: "ASHRAE Handbook — Fundamentals (refrigerant thermophysical properties)",
+      iiar2: "ANSI/IIAR 2 — Design of Safe Closed-Circuit Ammonia Refrigeration Systems",
+      iiar6: "ANSI/IIAR 6 — Inspection, Testing and Maintenance of Closed-Circuit Ammonia Refrigeration Systems",
+      iiar9: "ANSI/IIAR 9 — Minimum System Safety Requirements for Existing Closed-Circuit Ammonia Refrigeration Systems",
+      en378: "EN 378 / ISO 5149 — Refrigerating systems and heat pumps: safety and environmental requirements",
+      iec40: "IEC 60335-2-40 — Heat pumps, air conditioners and dehumidifiers (flammable refrigerant charge limits)",
+      iec89: "IEC 60335-2-89 — Commercial refrigerating appliances (R-290 charge limits)",
+      aim: "U.S. EPA — AIM Act Technology Transitions Rule (HFC restrictions by sector)",
+      fgas: "Regulation (EU) 2024/573 — Fluorinated greenhouse gases (F-gas Regulation)",
+      epa608: "U.S. EPA Section 608 — Refrigerant management, leak repair and recordkeeping",
+      stoecker: "W. F. Stoecker — Industrial Refrigeration Handbook (McGraw-Hill, 1998)",
+      txv: "Manufacturer TXV/EEV application guides (e.g., Sporlan, Danfoss, Emerson) — superheat setting and bulb installation",
+      comp: "Compressor manufacturer application guidelines (e.g., Copeland, Bitzer, Frick) — operating envelope and discharge temperature limits"
+    };
+    const W = (en, es, refs) => ({ why: { en, es }, refs });
+    const DETAIL = {
+      tune: W("These targets are typical manufacturer settings for each application. Recording them as a baseline lets the team spot drift long before a failure.", "Estas metas son ajustes típicos de fabricante para cada aplicación. Registrarlas como línea base permite ver desviaciones mucho antes de una falla.", ['txv', 'hbRef', 'comp']),
+      nh3Comfort: W("Ammonia is toxic (class B2L). Codes restrict direct systems that could release it into occupied spaces; indirect systems keep it in a machine room.", "El amoníaco es tóxico (clase B2L). Los códigos restringen sistemas directos que puedan liberarlo en espacios ocupados; los indirectos lo mantienen en sala de máquinas.", ['ashrae15', 'ashrae34', 'iiar2', 'en378', 'iiar9']),
+      r290Comfort: W("Propane is highly flammable (class A3), so the charge per circuit is limited by the room size and the appliance standard.", "El propano es altamente inflamable (clase A3); la carga por circuito está limitada por el tamaño del local y la norma del equipo.", ['ashrae34', 'iec40', 'iec89', 'en378']),
+      trans: W("Above 87.8 °F (31 °C) CO₂ cannot condense. Heat is rejected by cooling a supercritical fluid, and efficiency depends on holding the optimum gas-cooler pressure.", "Por encima de 87.8 °F (31 °C) el CO₂ no puede condensar. El calor se rechaza enfriando un fluido supercrítico, y la eficiencia depende de mantener la presión óptima del gas cooler.", ['hbRef', 'en378', 'hbFund']),
+      subcrit: W("Subcritical CO₂ is far more efficient than transcritical; every hour below the critical point saves energy.", "El CO₂ subcrítico es mucho más eficiente que el transcrítico; cada hora bajo el punto crítico ahorra energía.", ['hbRef']),
+      dischHi: W("Discharge temperature rises with compression ratio and with the refrigerant's isentropic exponent. Above the compressor's envelope the oil breaks down and valves fail.", "La temperatura de descarga sube con la relación de compresión y con el exponente isoentrópico del refrigerante. Fuera de la envolvente del compresor el aceite se degrada y las válvulas fallan.", ['comp', 'stoecker', 'hbRef', 'iiar6']),
+      dischOver: W("Discharge above ~225 °F (107 °C) at the line shortens oil and valve life; most compressor envelopes cap it.", "Una descarga sobre ~225 °F (107 °C) en la línea acorta la vida del aceite y de las válvulas; la mayoría de las envolventes de compresor la limitan.", ['comp', 'hbRef']),
+      dischWarn: W("The trend matters more than one reading: a slow rise points to condenser fouling or valve wear.", "Importa más la tendencia que una lectura: un aumento lento indica condensador sucio o desgaste de válvulas.", ['comp', 'hbRef']),
+      dDisch: W("Measured discharge confirms the compressor is outside its comfortable envelope.", "La descarga medida confirma que el compresor está fuera de su envolvente cómoda.", ['comp', 'hbRef']),
+      ratio: W("Volumetric efficiency and discharge temperature worsen quickly as the ratio rises; single stages are usually limited to about 8–10:1.", "La eficiencia volumétrica y la temperatura de descarga empeoran rápido al subir la relación; una etapa suele limitarse a unos 8–10:1.", ['stoecker', 'comp', 'hbRef']),
+      shLo: W("Too little superheat means liquid may reach the compressor, washing out oil or breaking valves (slugging).", "Muy poco superheat significa que puede llegar líquido al compresor, lavando el aceite o rompiendo válvulas (golpe de líquido).", ['txv', 'comp']),
+      shHi: W("Too much superheat means part of the evaporator is starved of liquid: capacity drops and the motor runs hotter.", "Demasiado superheat significa que parte del evaporador no recibe líquido: baja la capacidad y el motor trabaja más caliente.", ['txv', 'epa608']),
+      scLo: W("Without subcooling, liquid flashes before the expansion valve and the valve cannot feed the evaporator properly.", "Sin subenfriamiento, el líquido se evapora antes de la válvula y esta no puede alimentar bien el evaporador.", ['txv', 'hbRef']),
+      vac: W("Below atmospheric pressure, any leak pulls air and moisture into the system, forming acids and non-condensables.", "Bajo presión atmosférica, cualquier fuga introduce aire y humedad, que forman ácidos e incondensables.", ['hbRef', 'epa608']),
+      'note-R410A': W("High-GWP HFCs are being phased down by sector.", "Los HFC de alto GWP se están retirando por sector.", ['aim', 'fgas', 'ashrae34']),
+      'note-R134a': W("R-134a remains in service but new equipment is moving to lower-GWP options.", "El R-134a sigue en servicio, pero los equipos nuevos migran a opciones de menor GWP.", ['aim', 'fgas']),
+      'note-R404A': W("R-404A has one of the highest GWPs (3922), which drove its early restriction.", "El R-404A tiene uno de los GWP más altos (3922), lo que adelantó su restricción.", ['fgas', 'aim']),
+      'note-R290': W("Natural refrigerant with excellent properties, limited mainly by flammability.", "Refrigerante natural con excelentes propiedades, limitado sobre todo por su inflamabilidad.", ['iec89', 'iec40', 'ashrae34']),
+      'note-R717': W("Ammonia has the best thermodynamic performance for industrial systems and zero GWP, but needs strict safety management.", "El amoníaco tiene el mejor desempeño termodinámico en sistemas industriales y GWP cero, pero exige una gestión de seguridad estricta.", ['iiar2', 'iiar6', 'iiar9', 'stoecker']),
+      'note-R744': W("CO₂ is non-flammable with GWP 1, at the cost of very high pressures.", "El CO₂ no es inflamable y tiene GWP 1, a cambio de presiones muy altas.", ['hbRef', 'en378']),
+      dLowCharge: W("Low suction with high superheat is the classic signature of missing refrigerant or a liquid-line restriction.", "Succión baja con superheat alto es la firma clásica de falta de refrigerante o restricción en la línea de líquido.", ['epa608', 'txv', 'hbRef']),
+      dLowLoad: W("Low suction with normal superheat means the evaporator is not receiving enough heat: airflow or fluid flow problem.", "Succión baja con superheat normal significa que el evaporador no recibe suficiente calor: problema de flujo de aire o de fluido.", ['hbRef']),
+      dOvercharge: W("Excess refrigerant floods the condenser, reducing its surface and raising head pressure.", "El exceso de refrigerante inunda el condensador, reduce su superficie y eleva la presión de alta.", ['hbRef']),
+      dCondAir: W("High head with normal subcooling points to poor heat rejection or air in the system.", "Alta elevada con subcooling normal indica mal rechazo de calor o aire en el sistema.", ['hbRef', 'iiar6']),
+      dLowHead: W("Too low a head pressure starves the expansion valve, which needs pressure difference to feed.", "Una presión de alta demasiado baja deja sin alimentación a la válvula de expansión, que necesita diferencia de presión.", ['txv', 'hbRef']),
+      dComp: W("Suction high and head low at the same time means the compressor is not pumping: internal leakage.", "Succión alta y descarga baja a la vez significa que el compresor no está bombeando: fuga interna.", ['comp']),
+      dHighSuct: W("High suction means more heat than design or overfeeding.", "Succión alta significa más calor que el de diseño o sobrealimentación.", ['txv', 'hbRef']),
+      frOk: W("Consistent readings are valuable: they become the equipment's healthy baseline.", "Las lecturas coherentes son valiosas: se convierten en la línea base sana del equipo.", ['hbRef']),
+      recTwoStage: W("Splitting compression in two stages with an intercooler keeps each stage near its best efficiency and cools the gas between stages.", "Dividir la compresión en dos etapas con intercooler mantiene cada etapa cerca de su mejor eficiencia y enfría el gas entre etapas.", ['stoecker', 'hbRef', 'iiar2', 'comp']),
+      recCooling: W("When the ratio is fine but the refrigerant runs hot (ammonia, CO₂), cooling the compressor is cheaper than adding a stage.", "Cuando la relación es buena pero el refrigerante calienta mucho (amoníaco, CO₂), enfriar el compresor es más barato que agregar una etapa.", ['stoecker', 'comp']),
+      recIndirect: W("An indirect system trades some efficiency for keeping ammonia out of occupied and food areas.", "Un sistema indirecto cambia algo de eficiencia por mantener el amoníaco fuera de áreas ocupadas y de alimentos.", ['ashrae15', 'iiar2', 'en378', 'stoecker']),
+      recVacuum: W("Choosing a refrigerant with positive suction pressure at the evaporating temperature avoids air and moisture ingress.", "Elegir un refrigerante con presión de succión positiva a la temperatura de evaporación evita la entrada de aire y humedad.", ['ashrae34', 'hbRef', 'fgas']),
+      recHead: W("Compressor energy falls roughly 1.5 % for each °F of lower condensing temperature.", "La energía del compresor baja aproximadamente 1.5 % por cada °F menos de condensación.", ['hbRef', 'stoecker']),
+      recCo2Hot: W("In hot climates transcritical CO₂ loses efficiency; these technologies recover most of it.", "En climas cálidos el CO₂ transcrítico pierde eficiencia; estas tecnologías recuperan la mayor parte.", ['hbRef', 'en378'])
+    };
+
+    const alertIndex = {}; // key -> { a, boxId }
+    let detailKey = null;
+    function renderDetail(scroll) {
+      const t = T(), panel = $('detail');
+      if (!detailKey) { panel.hidden = true; return; }
+      const hit = alertIndex[detailKey];
+      if (!hit) { $('detailStatus').textContent = t.detailGone; return; }
+      const a = hit.a, d = DETAIL[a.tip || a.key] || DETAIL[a.key];
+      const steps = a.tipHtml || tipHtml(a.tip || a.key);
+      $('detailStatus').textContent = '';
+      $('detailBody').innerHTML = `
+        <div class="alert-box ${a.cls || ''} detail-msg">${a.html}</div>
+        ${d ? `<h4>${t.dWhy}</h4><p>${d.why[state.lang]}</p>` : ''}
+        <h4>${t.dSteps}</h4><div class="detail-steps">${steps.replace(/<div class="tip-fine">[\s\S]*?<\/div>/g, '').replace(/<b class="tip-title">[\s\S]*?<\/b>/, '')}</div>
+        <h4>${t.dCtx}</h4><p class="detail-ctx">${esc(contextNow())}</p>
+        ${d && d.refs.length ? `<h4>${t.dRefs}</h4><ol class="detail-refs">${d.refs.map(k => `<li>${REFS[k]}</li>`).join('')}</ol>` : ''}
+        <p class="tip-fine">${t.tipFine}</p>`;
+      panel.hidden = false;
+      if (scroll) panel.scrollIntoView({ behavior: document.body.classList.contains('anim') ? 'smooth' : 'auto', block: 'nearest' });
+    }
+    function contextNow() {
+      const c = computeCycle(), t = T();
+      return `${t.appNames[state.mode]} · ${c.r.name} · ${c.trans ? t.condGc : t.condSat} ${formatTemp(c.condF)} · SH ${formatDelta(c.shF)} · SC ${c.trans ? 'N/A' : formatDelta(c.scF)} · ${formatPress(c.lowPsia)} / ${formatPress(c.highPsia)} · ${c.ratio.toFixed(2)}:1 · ${formatTemp(c.dischF)}`;
+    }
+    function openDetail(key) { detailKey = key; renderDetail(true); }
+    $('detailClose').addEventListener('click', () => { detailKey = null; renderDetail(); });
+
     // Alerts are keyed: while a slider is dragged their text updates in place, and only NEW alerts animate in.
     function renderAlerts(box, list) {
       const t = T();
       const keep = new Set(list.map(a => a.key));
+      Object.keys(alertIndex).forEach(k => { if (alertIndex[k].boxId === box.id) delete alertIndex[k]; });
+      list.forEach(a => { alertIndex[a.key] = { a, boxId: box.id }; });
       [...box.children].forEach(el => { if (!keep.has(el.dataset.key)) el.remove(); });
       list.forEach((a, i) => {
         let el = [...box.children].find(x => x.dataset.key === a.key);
@@ -1150,22 +1284,17 @@
           el.dataset.key = a.key;
           el.style.setProperty('--i', i);
           el.innerHTML = '<div class="alert-msg"></div>';
-          el.addEventListener('click', e => {
-            const b = e.target.closest('.tip-btn');
-            if (!b) return;
-            const open = el.classList.toggle('open');
-            b.setAttribute('aria-expanded', open);
-          });
+          el.addEventListener('click', e => { if (e.target.closest('.tip-btn')) openDetail(el.dataset.key); });
         }
-        const open = el.classList.contains('open');
-        el.className = 'alert-box ' + (a.cls || '') + (open ? ' open' : '');
+        const open = false;
+        el.className = 'alert-box ' + (a.cls || '');
         el.querySelector('.alert-msg').innerHTML = a.html;
         const tipKey = a.tip || a.key;
         const sig = a.tipHtml ? state.lang + a.tipHtml : state.lang + tipKey;
         if (el._tipSig !== sig) {
           const tipEl = el.querySelector('.tip');
           if (a.tipHtml && tipEl && el._tipSig && el._tipSig.slice(0, 2) === state.lang) {
-            tipEl.innerHTML = a.tipHtml; // values changed while dragging: refresh content, keep the button
+            tipEl.innerHTML = a.tipHtml + `<div class="tip-click">${t.tipClick}</div>`; // values changed while dragging: refresh content, keep the button
             el._tipSig = sig;
             return reorder();
           }
@@ -1174,12 +1303,13 @@
           const tip = a.tipHtml || tipHtml(tipKey);
           if (tip) {
             const id = 'tip-' + box.id + '-' + tipKey;
-            el.insertAdjacentHTML('beforeend', `<button type="button" class="tip-btn" aria-expanded="${open}" aria-controls="${id}">💡 ${t.tipBtn}</button><div class="tip" id="${id}" role="tooltip">${tip}</div>`);
+            el.insertAdjacentHTML('beforeend', `<button type="button" class="tip-btn" aria-describedby="${id}">💡 ${t.tipBtn}</button><div class="tip" id="${id}" role="tooltip">${tip}<div class="tip-click">${t.tipClick}</div></div>`);
           }
         }
         reorder();
         function reorder() { if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); }
       });
+      if (detailKey) renderDetail(false);
     }
 
 
@@ -1700,6 +1830,22 @@
     });
     // Inside claude.ai the page cannot load remote logos or read ?for= links: hide the demo setup there
     if (window.claude) $('openSetup').hidden = true;
+
+    // ---------------- Optional sections beside the diagram ----------------
+    const SECS = { readings: 'secReadings', questions: 'secQuestions' };
+    function setSection(name, on, focus) {
+      $(SECS[name]).hidden = !on;
+      document.querySelector(`.chip[data-sec="${name}"]`).setAttribute('aria-pressed', on);
+      store.set('sim.sec.' + name, on ? '1' : '0');
+      const any = Object.values(SECS).some(id => !$(id).hidden);
+      $('extras').hidden = !any;
+      $('mainGrid').classList.toggle('has-extras', any);
+      document.body.classList.toggle('wide', any);
+      if (on && focus) $(SECS[name]).scrollIntoView({ behavior: document.body.classList.contains('anim') ? 'smooth' : 'auto', block: 'nearest' });
+    }
+    document.querySelectorAll('.chip[data-sec]').forEach(b => b.addEventListener('click', () => setSection(b.dataset.sec, b.getAttribute('aria-pressed') !== 'true', true)));
+    document.querySelectorAll('.x-btn[data-close]').forEach(b => b.addEventListener('click', () => setSection(b.dataset.close, false)));
+    Object.keys(SECS).forEach(n => setSection(n, store.get('sim.sec.' + n) === '1'));
 
     // ---------------- Events ----------------
     modeBtns.forEach(btn => btn.addEventListener('click', () => {
