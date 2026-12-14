@@ -313,11 +313,12 @@
         <div class="metric-box">
           <div class="metric-title" data-i18n="kDisch">Discharge temp. (est.)</div>
           <div class="metric-value" id="dischTempMetric" style="color: #f87171;">--</div>
+          <div class="metric-sub" id="dischSub" hidden></div>
         </div>
         <div class="metric-box">
           <div class="metric-title" data-i18n="kRatio">Compression ratio</div>
           <div class="metric-value" id="compRatioMetric">--</div>
-          <div class="metric-sub" data-i18n="kRatioSub">absolute pressures</div>
+          <div class="metric-sub" id="ratioSub">absolute pressures</div>
         </div>
       </div>
 
@@ -651,6 +652,9 @@
         aNh3Comfort: "<strong>⛔ SAFETY: ammonia (class B2L, toxic) in comfort cooling.</strong> Safety codes (ASHRAE 15, ISO 5149, EN 378) do not allow direct ammonia systems serving occupied spaces. Use it only in an indirect system: chiller in a machine room, with water or glycol to the air-handling coils.",
         aR290Comfort: "<strong>Safety: propane is class A3 (highly flammable).</strong> Comfort systems are limited to small charges per circuit (IEC 60335-2-40); larger capacities require an indirect system or several circuits.",
         tuneNotRec: n => `<strong>${n} is not a recommended refrigerant for this application</strong>; the values were tuned anyway.`,
+        aDischHot: (d, r) => `<strong>🔥 HIGH DISCHARGE (${d}):</strong> risk of oil breakdown and valve damage. The ratio (${r}:1) does not justify a second stage here: use compressor cooling (oil cooler, water-jacketed heads), liquid injection, or lower the condensing temperature.`,
+        aDischStage: d => `<strong>High stage discharge above limit (${d}):</strong> two-stage is already applied; the remaining heat is in the high stage. Use thermosyphon or water oil cooling (screw) / water-jacketed heads (reciprocating), liquid injection, or a lower condensing temperature.`,
+        dischSubTwo: b => `high stage · booster ${b}`, ratioSubTwo: s => `booster | high stage (single: ${s})`, ctxTwo: (r1, r2, d1, d2) => `two-stage view: ${r1} | ${r2}:1 · ${d1} | ${d2}`,
         aRatio: r => `<strong>Compression ratio ${r}:1:</strong> above ~10:1 a single stage loses volumetric efficiency; consider two-stage.`,
         aShLo: "<strong>Very low superheat:</strong> risk of liquid floodback (slugging) to the compressor.",
         aShHi: "<strong>High superheat:</strong> starved evaporator (low charge or restricted valve) and hot suction gas that cools the motor poorly.",
@@ -765,6 +769,9 @@
         aNh3Comfort: "<strong>⛔ SEGURIDAD: amoníaco (clase B2L, tóxico) en climatización de confort.</strong> Los códigos de seguridad (ASHRAE 15, ISO 5149, EN 378) no permiten sistemas directos de amoníaco que sirvan espacios ocupados. Úsalo solo en un sistema indirecto: chiller en sala de máquinas, con agua o glicol hacia las manejadoras.",
         aR290Comfort: "<strong>Seguridad: el propano es clase A3 (altamente inflamable).</strong> En confort se limita a cargas pequeñas por circuito (IEC 60335-2-40); capacidades mayores requieren sistema indirecto o varios circuitos.",
         tuneNotRec: n => `<strong>${n} no es un refrigerante recomendado para esta aplicación</strong>; los valores se ajustaron de todos modos.`,
+        aDischHot: (d, r) => `<strong>🔥 DESCARGA ALTA (${d}):</strong> riesgo de degradar el aceite y dañar válvulas. La relación (${r}:1) no justifica una segunda etapa aquí: usar enfriamiento del compresor (enfriador de aceite, cabezas con camisa de agua), inyección de líquido o bajar la condensación.`,
+        aDischStage: d => `<strong>Descarga de la etapa de alta sobre el límite (${d}):</strong> la doble etapa ya está aplicada; el calor restante está en la etapa de alta. Usar enfriamiento de aceite por termosifón o agua (tornillo) / cabezas con camisa de agua (reciprocante), inyección de líquido o bajar la condensación.`,
+        dischSubTwo: b => `etapa de alta · booster ${b}`, ratioSubTwo: s => `booster | alta (una etapa: ${s})`, ctxTwo: (r1, r2, d1, d2) => `vista en dos etapas: ${r1} | ${r2}:1 · ${d1} | ${d2}`,
         aRatio: r => `<strong>Relación de compresión ${r}:1:</strong> por encima de ~10:1 una sola etapa pierde eficiencia volumétrica; considera doble etapa.`,
         aShLo: "<strong>Superheat muy bajo:</strong> riesgo de retorno de líquido (golpe de líquido) al compresor.",
         aShHi: "<strong>Superheat alto:</strong> evaporador sub-alimentado (baja carga o válvula restringida) y gas de succión caliente que no enfría bien el motor.",
@@ -1376,6 +1383,7 @@
     // Never for comfort / chillers / medium temperature, where the ratio is low and a second stage does not pay back.
     const TS_RATIO = { R717: 8, R744: 4.5 };
     const tsApplies = c => !c.trans && state.mode === 'frozen' && c.evapF <= -10 && (c.ratio > (TS_RATIO[state.ref] || 10) || c.dischF > 250);
+    const tsActive = c => state.view === 'two' && tsApplies(c) && state.ref !== 'R744';
     function twoStageCalc(c) {
       const pi = Math.sqrt(c.lowPsia * c.highPsia);
       const ti = getSatTempF(state.ref, pi);
@@ -1413,7 +1421,7 @@
                           'Alternativas: scroll/tornillo economizado (inyección de vapor) o cascada con CO₂ en la etapa baja.');
         out.push({
           key: 'recTwoStage', cls: 'rec',
-          html: `<strong>${head}:</strong> ${L(`single stage is not viable here (ratio ${c.ratio.toFixed(1)}:1, discharge ${Tt(c.dischF)}). Use two-stage compression with intercooler.`,
+          html: tsActive(c) ? `<strong>${L('🛠 Two-stage applied in the diagram', '🛠 Doble etapa aplicada en el diagrama')}:</strong> ${L(`booster ${r1.toFixed(2)}:1 (${Tt(d1)}), high stage ${r2.toFixed(2)}:1 (${Tt(d2)}), intermediate ${P(pi)} · ${Tt(ti)} sat. A single stage would run ${c.ratio.toFixed(1)}:1 and ${Tt(c.dischF)}.`, `booster ${r1.toFixed(2)}:1 (${Tt(d1)}), etapa de alta ${r2.toFixed(2)}:1 (${Tt(d2)}), intermedia ${P(pi)} · ${Tt(ti)} sat. En una etapa serían ${c.ratio.toFixed(1)}:1 y ${Tt(c.dischF)}.`)}` : `<strong>${head}:</strong> ${L(`single stage is not viable here (ratio ${c.ratio.toFixed(1)}:1, discharge ${Tt(c.dischF)}). Use two-stage compression with intercooler.`,
                                                `una sola etapa no es viable aquí (relación ${c.ratio.toFixed(1)}:1, descarga ${Tt(c.dischF)}). Usar compresión en dos etapas con intercooler.`)}`,
           tipHtml: tipWrap(L('Suggested two-stage design for these conditions', 'Diseño en dos etapas sugerido para estas condiciones'),
             table([
@@ -1615,7 +1623,10 @@
     }
     function contextNow() {
       const c = computeCycle(), t = T();
-      return `${t.appNames[state.mode]} · ${c.r.name} · ${c.trans ? t.condGc : t.condSat} ${formatTemp(c.condF)} · SH ${formatDelta(c.shF)} · SC ${c.trans ? 'N/A' : formatDelta(c.scF)} · ${formatPress(c.lowPsia)} / ${formatPress(c.highPsia)} · ${c.ratio.toFixed(2)}:1 · ${formatTemp(c.dischF)}`;
+      const base = `${t.appNames[state.mode]} · ${c.r.name} · ${c.trans ? t.condGc : t.condSat} ${formatTemp(c.condF)} · SH ${formatDelta(c.shF)} · SC ${c.trans ? 'N/A' : formatDelta(c.scF)} · ${formatPress(c.lowPsia)} / ${formatPress(c.highPsia)} · ${c.ratio.toFixed(2)}:1 · ${formatTemp(c.dischF)}`;
+      if (!tsActive(c)) return base;
+      const s = twoStageCalc(c);
+      return `${base} · ${t.ctxTwo(s.r1.toFixed(2), s.r2.toFixed(2), formatTemp(s.d1), formatTemp(s.d2))}`;
     }
     function openDetail(key) { detailKey = key; renderDetail(true); }
     $('detailClose').addEventListener('click', () => { detailKey = null; renderDetail(); });
@@ -1715,8 +1726,14 @@
       $('scVal').textContent = c.trans ? 'N/A' : formatDelta(c.scF);
       $('highPressMetric').textContent = formatPress(c.highPsia);
       $('lowPressMetric').textContent = formatPress(c.lowPsia);
-      $('dischTempMetric').textContent = formatTemp(c.dischF);
-      $('compRatioMetric').textContent = `${c.ratio.toFixed(2)} : 1`;
+      // In the two-stage view the metrics and alerts evaluate the proposed stages, not the single-stage cycle.
+      const two = tsActive(c), ts2 = two ? twoStageCalc(c) : null;
+      const effD = two ? Math.max(ts2.d1, ts2.d2) : c.dischF, effR = two ? Math.max(ts2.r1, ts2.r2) : c.ratio;
+      $('dischTempMetric').textContent = formatTemp(two ? ts2.d2 : c.dischF);
+      $('dischSub').hidden = !two;
+      $('dischSub').textContent = two ? t.dischSubTwo(formatTemp(ts2.d1)) : '';
+      $('compRatioMetric').textContent = two ? `${ts2.r1.toFixed(2)} | ${ts2.r2.toFixed(2)}` : `${c.ratio.toFixed(2)} : 1`;
+      $('ratioSub').textContent = two ? t.ratioSubTwo(`${c.ratio.toFixed(2)}:1`) : t.kRatioSub;
 
       $('evapTitle').textContent = t.modes[state.mode][0];
       $('compTypeLabel').textContent = state.ref === 'R717' ? t.nh3Comp : t.modes[state.mode][1];
@@ -1761,10 +1778,14 @@
       if (state.mode === 'hvac' && state.ref === 'R290') A('r290Comfort', 'warn', t.aR290Comfort);
       if (c.trans) A('trans', 'danger', t.aTrans(r.name, formatTemp(r.critF), formatPress(c.highPsia)));
       else if (state.ref === 'R744') A('subcrit', 'warn', t.aSubcrit(formatTemp(c.condF), formatTemp(r.critF)));
-      if (c.dischF > 275) A('dischHi', 'danger', t.aDischHi(formatTemp(c.dischF), r.name, state.mode.toUpperCase()));
+      if (two) {
+        if (effD > 225) A('dischOver', 'danger', t.aDischStage(formatTemp(effD)));
+        else if (effD > 205) A('dischWarn', 'warn', t.aDischWarn(formatTemp(effD)));
+      } else if (c.dischF > 275 && tsApplies(c)) A('dischHi', 'danger', t.aDischHi(formatTemp(c.dischF), r.name, state.mode.toUpperCase()));
+      else if (c.dischF > 275) A('dischOver', 'danger', t.aDischHot(formatTemp(c.dischF), c.ratio.toFixed(1)));
       else if (c.dischF > 225) A('dischOver', 'danger', t.aDischOver(formatTemp(c.dischF)));
       else if (c.dischF > 205) A('dischWarn', 'warn', t.aDischWarn(formatTemp(c.dischF)));
-      if (c.ratio > 10) A('ratio', 'warn', t.aRatio(c.ratio.toFixed(1)));
+      if (effR > 10) A('ratio', 'warn', t.aRatio(effR.toFixed(1)));
       if (c.shF < 4) A('shLo', 'warn', t.aShLo);
       else if (c.shF > 22) A('shHi', 'warn', t.aShHi);
       if (!c.trans && c.scF < 2) A('scLo', 'warn', t.aScLo);
@@ -2075,6 +2096,11 @@
           liquid_line_temperature: both.temp(c.liqF),
           discharge_temperature_estimated: both.temp(c.dischF)
         },
+        ...(tsActive(c) ? (() => { const s = twoStageCalc(c); return { calculated_two_stage_view: {
+          intermediate_pressure: both.press(s.pi), intermediate_saturation: both.temp(s.ti),
+          booster_ratio: Math.round(s.r1 * 100) / 100, booster_discharge_estimated: both.temp(s.d1),
+          high_stage_ratio: Math.round(s.r2 * 100) / 100, high_stage_discharge_estimated: both.temp(s.d2),
+          intercooler_liquid_out: both.temp(s.liqOut) } }; })() : {}),
         simulator_alerts: textOf('#techAlerts .alert-msg'),
         technology_recommendations: lastRecs.length ? lastRecs.map(x => x.data) : 'none needed for these conditions',
         field_readings: hasField ? {
