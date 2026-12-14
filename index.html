@@ -569,6 +569,8 @@
         thParam: "Parameter", thTheory: "Theory", thField: "Field", thDiff: "Deviation",
         rEvapSat: "Evaporating sat. temp.", rCondSat: "Condensing sat. temp.", rSh: "Superheat", rSc: "Subcooling", rDisch: "Discharge temp.", rRatio: "Compression ratio",
         frOk: "<strong>✅ Readings are consistent with theory</strong> for the selected conditions.",
+        nh3Comp: "Open screw / recip.",
+        dLowChargeNh3: "<strong>Low suction + high superheat:</strong> likely low ammonia charge or a restriction (clogged liquid strainer, solenoid, hand expansion or level-control valve).",
         dLowCharge: "<strong>Low suction + high superheat:</strong> likely low refrigerant charge or a restriction (expansion valve, filter drier, liquid line).",
         dLowLoad: "<strong>Low suction + low/normal superheat:</strong> low load or poor heat transfer at the evaporator (dirty or iced coil, fan/airflow, low glycol/water flow).",
         dOvercharge: "<strong>High head + high subcooling:</strong> likely overcharge or liquid backing up in the condenser.",
@@ -679,6 +681,8 @@
         thParam: "Parámetro", thTheory: "Teoría", thField: "Campo", thDiff: "Desviación",
         rEvapSat: "Temp. sat. evaporación", rCondSat: "Temp. sat. condensación", rSh: "Superheat", rSc: "Subcooling", rDisch: "Temp. descarga", rRatio: "Relación de compresión",
         frOk: "<strong>✅ Las lecturas son coherentes con la teoría</strong> para las condiciones seleccionadas.",
+        nh3Comp: "Tornillo / recip. abierto",
+        dLowChargeNh3: "<strong>Succión baja + superheat alto:</strong> probable falta de amoníaco o restricción (filtro de malla de líquido tapado, solenoide, válvula de expansión manual o de control de nivel).",
         dLowCharge: "<strong>Succión baja + superheat alto:</strong> probable falta de refrigerante o restricción (válvula de expansión, filtro deshidratador, línea de líquido).",
         dLowLoad: "<strong>Succión baja + superheat bajo/normal:</strong> poca carga térmica o mala transferencia en el evaporador (serpentín sucio o congelado, ventilador/flujo de aire, bajo caudal de glicol/agua).",
         dOvercharge: "<strong>Alta elevada + subcooling alto:</strong> probable exceso de carga o líquido acumulado en el condensador.",
@@ -789,7 +793,7 @@
     function formatPress(psia) {
       const psig = psia - 14.696;
       if (state.metric) return `${(psig * 0.0689476).toFixed(1)} bar(g)`;
-      return psig >= 0 ? `${Math.round(psig)} PSIG` : `${(-psig * 2.036).toFixed(1)} ${T().vac}`;
+      return psig >= 0 ? `${psig < 10 ? psig.toFixed(1) : Math.round(psig)} PSIG` : `${(-psig * 2.036).toFixed(1)} ${T().vac}`;
     }
     // Field inputs: pressures in PSIG or bar(g), temps in °F or °C
     const inPsia = v => (state.metric ? v / 0.0689476 : v) + 14.696;
@@ -986,11 +990,15 @@
         en: [
           "<b>Market:</b> the industrial standard in food & beverage and cold storage; the trend is low-charge packaged NH₃ and NH₃/CO₂ cascades.",
           "<b>Maintenance:</b> drain oil from low points regularly (oil does not mix with ammonia), purge non-condensables, replace relief valves every 5 years and calibrate detectors.",
+          "<b>Compressors:</b> open screw or open reciprocating only (e.g., Frick, Mycom, Vilter, GEA Grasso, Sabroe). Ammonia attacks copper, so there are no hermetic, semi-hermetic or scroll compressors and the piping is welded steel.",
+          "<b>No acids, but water:</b> ammonia is alkaline; moisture does not form acids but dissolves in the ammonia and raises the evaporating temperature. There are no filter driers: use mechanical strainers, oil/water drains and a regenerator.",
           "<b>Service life:</b> industrial screw compressors usually need a bearing overhaul every 40,000–60,000 h."
         ],
         es: [
           "<b>Mercado:</b> el estándar industrial en alimentos y bebidas y en almacenes frigoríficos; la tendencia son paquetes de NH₃ de baja carga y cascadas NH₃/CO₂.",
           "<b>Mantenimiento:</b> drenar aceite de los puntos bajos con frecuencia (el aceite no se mezcla con el amoníaco), purgar incondensables, cambiar válvulas de alivio cada 5 años y calibrar detectores.",
+          "<b>Compresores:</b> solo tornillo abierto o reciprocante abierto (p. ej., Frick, Mycom, Vilter, GEA Grasso, Sabroe). El amoníaco ataca el cobre, por eso no hay compresores herméticos, semiherméticos ni scroll y la tubería es de acero soldado.",
+          "<b>Sin ácidos, pero con agua:</b> el amoníaco es alcalino; la humedad no forma ácidos, pero se disuelve en el amoníaco y eleva la temperatura de evaporación. No se usan filtros deshidratadores: se usan filtros mecánicos de malla, drenajes de aceite/agua y un regenerador.",
           "<b>Vida útil:</b> los compresores de tornillo industriales suelen requerir reparación de rodamientos cada 40 000–60 000 h."
         ]
       },
@@ -1062,8 +1070,153 @@
       }
     };
 
+    // Ammonia (R-717) replaces the generic HFC advice: no copper, no hermetic/scroll compressors,
+    // no filter driers or acid tests (ammonia is alkaline and absorbs water), welded steel piping.
+    const NH3_DISCH = {
+      en: [
+        "<b>Act now:</b> lower the compression ratio: check the evaporative condenser (water spray, nozzles, scale, fans) and the head-pressure setpoint.",
+        "<b>Check:</b> suction superheat, non-condensables (run the automatic purger), oil cooler (thermosyphon or water) and the liquid-injection valve.",
+        "<b>Track:</b> log the discharge line temperature weekly, 6 in (15 cm) from the discharge valve. A rising trend points to valve wear or condenser fouling.",
+        "<b>Oil:</b> oil analysis every 6–12 months (viscosity, water, oxidation, wear metals); ammonia does not form acids, so an acid test does not apply. Drain the oil pots regularly and replace the oil filter / coalescer elements per the manufacturer.",
+        "<b>Food-grade oil:</b> if the plant uses NSF H1 oil, confirm its maximum temperature with the oil supplier; it is often lower than for mineral or PAO oils.",
+        "<b>Service life:</b> open reciprocating valve plates typically 20,000–40,000 h at high discharge; industrial screws need a bearing overhaul every 40,000–60,000 h."
+      ],
+      es: [
+        "<b>Actuar ya:</b> bajar la relación de compresión: revisar el condensador evaporativo (rociado de agua, boquillas, incrustación, ventiladores) y el setpoint de presión de alta.",
+        "<b>Revisar:</b> superheat de succión, incondensables (operar el purgador automático), enfriador de aceite (termosifón o agua) y la válvula de inyección de líquido.",
+        "<b>Seguimiento:</b> registrar cada semana la temperatura de la línea de descarga a 6 in (15 cm) de la válvula de descarga. Si sube con el tiempo, indica desgaste de válvulas o condensador sucio.",
+        "<b>Aceite:</b> análisis de aceite cada 6–12 meses (viscosidad, agua, oxidación, metales de desgaste); el amoníaco no forma ácidos, por lo que la prueba de acidez no aplica. Drenar los potes de aceite con frecuencia y cambiar los elementos del filtro de aceite / coalescente según el fabricante.",
+        "<b>Aceite grado alimenticio:</b> si la planta usa aceite NSF H1, confirmar su temperatura máxima con el proveedor; suele ser menor que la de los aceites minerales o PAO.",
+        "<b>Vida útil:</b> platos de válvulas de reciprocantes abiertos típicamente 20 000–40 000 h con descargas altas; los tornillos industriales requieren reparación de rodamientos cada 40 000–60 000 h."
+      ]
+    };
+    const TIPS_NH3 = {
+      tune: {
+        en: [
+          "<b>Baseline:</b> record these targets as the equipment's reference and compare monthly readings in “Field readings vs. theory”.",
+          "<b>Evaporative condenser:</b> water treatment, nozzles, drift eliminators and scale checked monthly; clean the coil at least yearly.",
+          "<b>Evaporators:</b> check hot-gas defrost (time, relief/regulator setting) and coil frost on medium and low temperature.",
+          "<b>Strainers and oil:</b> clean liquid and suction strainers when opened or when the pressure drop rises; drain oil from pots and low points on a schedule.",
+          "<b>Water in ammonia:</b> analyze the ammonia water content yearly; water raises the evaporating temperature for the same pressure. Remove it with a regenerator (ammonia still).",
+          "<b>Safety (IIAR 6):</b> calibrate NH₃ detectors, test emergency ventilation and replace relief valves every 5 years."
+        ],
+        es: [
+          "<b>Línea base:</b> registra estas metas como referencia del equipo y compara las lecturas mensuales en “Lecturas de campo vs. teoría”.",
+          "<b>Condensador evaporativo:</b> tratamiento de agua, boquillas, eliminadores de gotas e incrustación revisados cada mes; limpiar el serpentín al menos una vez al año.",
+          "<b>Evaporadores:</b> revisar el deshielo por gas caliente (tiempo, ajuste del regulador/alivio) y la escarcha en media y baja temperatura.",
+          "<b>Filtros y aceite:</b> limpiar los filtros de malla de líquido y succión al abrirlos o si sube su caída de presión; drenar aceite de potes y puntos bajos según un programa.",
+          "<b>Agua en el amoníaco:</b> analizar cada año el contenido de agua del amoníaco; el agua eleva la temperatura de evaporación a la misma presión. Se elimina con un regenerador (destilador de amoníaco).",
+          "<b>Seguridad (IIAR 6):</b> calibrar detectores de NH₃, probar la ventilación de emergencia y cambiar válvulas de alivio cada 5 años."
+        ]
+      },
+      dischHi: {
+        en: ["<b>Design:</b> with a compression ratio above 8–10 (ammonia, frozen) use two-stage compression with intercooler, a compound or economized screw, or an NH₃/CO₂ cascade.", ...NH3_DISCH.en],
+        es: ["<b>Diseño:</b> con relación de compresión mayor a 8–10 (amoníaco, congelación) usar compresión en dos etapas con intercooler, tornillo compound o economizado, o cascada NH₃/CO₂.", ...NH3_DISCH.es]
+      },
+      dischOver: NH3_DISCH,
+      dischWarn: NH3_DISCH,
+      dDisch: NH3_DISCH,
+      shLo: {
+        en: [
+          "<b>Act now:</b> look for liquid carry-over: frost on the suction line or compressor, knocking (reciprocating) or a cold oil separator.",
+          "<b>Check:</b> level control of the surge drum / recirculator (float, level probe, high-level cutout) and the liquid trap before the compressor.",
+          "<b>Check:</b> on dry-expansion coils, the expansion valve setting; flooded and pumped-recirculation coils are controlled by level, not superheat.",
+          "<b>Protect:</b> suction accumulator / knock-out drum with a working high-level alarm."
+        ],
+        es: [
+          "<b>Actuar ya:</b> buscar arrastre de líquido: escarcha en la línea de succión o el compresor, golpeteo (reciprocante) o separador de aceite frío.",
+          "<b>Revisar:</b> control de nivel del separador / recirculador (flotador, sonda de nivel, corte por alto nivel) y la trampa de líquido antes del compresor.",
+          "<b>Revisar:</b> en serpentines de expansión directa, el ajuste de la válvula de expansión; los inundados y de recirculación por bombas se controlan por nivel, no por superheat.",
+          "<b>Proteger:</b> acumulador de succión / trampa de líquido con alarma de alto nivel funcionando."
+        ]
+      },
+      shHi: {
+        en: [
+          "<b>Act now:</b> check the receiver level. If it is low, the charge is probably low: find the leak before adding ammonia.",
+          "<b>Check:</b> liquid-line strainer (a pressure or temperature drop across it means it is clogged), solenoid valve, hand expansion valve and level-control valve.",
+          "<b>Check:</b> oil logged in the evaporator or surge drum; it insulates the surface and starves the coil. Drain it.",
+          "<b>Track:</b> ammonia added per year; every addition should match a documented leak repair (IIAR 6)."
+        ],
+        es: [
+          "<b>Actuar ya:</b> revisar el nivel del recibidor. Si está bajo, probablemente falta carga: buscar la fuga antes de agregar amoníaco.",
+          "<b>Revisar:</b> filtro de malla de la línea de líquido (si hay caída de presión o de temperatura, está tapado), válvula solenoide, válvula de expansión manual y válvula de control de nivel.",
+          "<b>Revisar:</b> aceite acumulado en el evaporador o separador; aísla la superficie y deja sin líquido el serpentín. Drenarlo.",
+          "<b>Seguimiento:</b> amoníaco agregado por año; cada adición debe corresponder a una reparación de fuga documentada (IIAR 6)."
+        ]
+      },
+      scLo: {
+        en: [
+          "<b>Check:</b> receiver level and leaks: NH₃ detectors, sulfur sticks or phenolphthalein paper at valve packings, flanges, pump and shaft seals.",
+          "<b>Check:</b> liquid draining from the condenser to the receiver (equalizer line, traps) and non-condensables.",
+          "<b>Do:</b> on systems with a receiver, judge charge by the receiver level, not by subcooling alone."
+        ],
+        es: [
+          "<b>Revisar:</b> nivel del recibidor y fugas: detectores de NH₃, varillas de azufre o papel de fenolftaleína en empaques de válvulas, bridas, sellos de bombas y del eje.",
+          "<b>Revisar:</b> drenaje de líquido del condensador al recibidor (línea de igualación, trampas) e incondensables.",
+          "<b>Hacer:</b> en sistemas con recibidor, juzgar la carga por el nivel del recibidor, no solo por el subcooling."
+        ]
+      },
+      dLowCharge: {
+        en: [
+          "<b>Do:</b> look for the leak at valve packings and bonnets, flanges, pump seals and the compressor shaft seal, using NH₃ detectors, sulfur sticks or phenolphthalein paper.",
+          "<b>Check:</b> liquid strainer, solenoid valve, hand expansion valve and level-control valve.",
+          "<b>Don't just top up:</b> repair first, then charge and record the amount (IIAR 6 records)."
+        ],
+        es: [
+          "<b>Hacer:</b> buscar la fuga en empaques y bonetes de válvulas, bridas, sellos de bombas y el sello del eje del compresor, con detectores de NH₃, varillas de azufre o papel de fenolftaleína.",
+          "<b>Revisar:</b> filtro de malla de líquido, válvula solenoide, válvula de expansión manual y válvula de control de nivel.",
+          "<b>No solo rellenar:</b> reparar primero, luego cargar y registrar la cantidad (registros IIAR 6)."
+        ]
+      },
+      dLowLoad: {
+        en: [
+          "<b>Clean:</b> evaporator coil; check fans and the hot-gas defrost cycle (incomplete defrost leaves ice).",
+          "<b>Check:</b> oil logged in the evaporator, and water in the ammonia (raises the boiling point).",
+          "<b>Check:</b> glycol/water flow on plate or shell-and-tube exchangers: strainer, pump and pressure drop."
+        ],
+        es: [
+          "<b>Limpiar:</b> serpentín del evaporador; revisar ventiladores y el ciclo de deshielo por gas caliente (un deshielo incompleto deja hielo).",
+          "<b>Revisar:</b> aceite acumulado en el evaporador y agua en el amoníaco (eleva el punto de ebullición).",
+          "<b>Revisar:</b> caudal de glicol/agua en intercambiadores de placas o de casco y tubos: filtro, bomba y caída de presión."
+        ]
+      },
+      dOvercharge: {
+        en: ["<b>Check:</b> liquid backing up in the condenser (poor drain to the receiver, missing equalizer) before removing ammonia.", "<b>Do:</b> if the receiver is too full, transfer ammonia to a rated cylinder following the plant procedure."],
+        es: ["<b>Revisar:</b> líquido acumulado en el condensador (mal drenaje al recibidor, falta de línea de igualación) antes de retirar amoníaco.", "<b>Hacer:</b> si el recibidor está demasiado lleno, transferir amoníaco a un cilindro aprobado según el procedimiento de la planta."]
+      },
+      dCondAir: {
+        en: [
+          "<b>Evaporative condenser:</b> check water spray coverage, nozzles, pump, scale on the coil and fan belts; keep the water treatment up to date.",
+          "<b>Non-condensables:</b> compare standstill pressure with the saturation pressure at ambient; check that the automatic purger runs at every condenser purge point.",
+          "<b>Shell-and-tube:</b> clean the tubes (scale) yearly."
+        ],
+        es: [
+          "<b>Condensador evaporativo:</b> revisar cobertura del rociado, boquillas, bomba, incrustación en el serpentín y bandas de ventiladores; mantener al día el tratamiento del agua.",
+          "<b>Incondensables:</b> comparar la presión en reposo con la de saturación a temperatura ambiente; verificar que el purgador automático opere en cada punto de purga del condensador.",
+          "<b>Casco y tubos:</b> limpiar los tubos (incrustaciones) cada año."
+        ]
+      },
+      dComp: {
+        en: [
+          "<b>Screw:</b> check the slide-valve position and capacity indication, oil pressure, bearing vibration and the shaft seal.",
+          "<b>Reciprocating:</b> look for broken suction/discharge valves, worn rings and stuck unloaders; compare amps with the rated values.",
+          "<b>Plan:</b> vibration and oil analysis help predict a compressor overhaul before it fails."
+        ],
+        es: [
+          "<b>Tornillo:</b> revisar la posición de la válvula corrediza (slide valve) y la indicación de capacidad, la presión de aceite, la vibración de rodamientos y el sello del eje.",
+          "<b>Reciprocante:</b> buscar válvulas de succión/descarga rotas, anillos gastados y descargadores pegados; comparar el amperaje con los valores nominales.",
+          "<b>Planificar:</b> el análisis de vibraciones y de aceite ayuda a anticipar la reparación del compresor antes de que falle."
+        ]
+      },
+      dHighSuct: {
+        en: ["<b>Check:</b> heat load (doors open, warm product), level control overfeeding, a defrost relief/regulator leaking hot gas into suction, and the compressor not loading (slide valve or unloaders)."],
+        es: ["<b>Revisar:</b> carga térmica (puertas abiertas, producto caliente), control de nivel sobrealimentando, regulador/alivio de deshielo pasando gas caliente a la succión y compresor que no carga (slide valve o descargadores)."]
+      }
+    };
+    const tipList = key => (state.ref === 'R717' && TIPS_NH3[key]) || TIPS[key];
+
     function tipHtml(key) {
-      const tp = TIPS[key];
+      const tp = tipList(key);
       if (!tp) return '';
       const t = T();
       return `<b class="tip-title">${t.tipTitle}</b><ul>${tp[state.lang].map(i => `<li>${i}</li>`).join('')}</ul><div class="tip-fine">${t.tipFine}</div>`;
@@ -1088,9 +1241,14 @@
         const r1 = pi / c.lowPsia, r2 = c.highPsia / pi;
         const d1 = dischargeF(r, c.suctF, r1);
         const d2 = dischargeF(r, ti + 2, r2);
+        // Food plants often set the NH3 intermediate near 18 °F so it can also feed 35–40 °F process rooms / glycol chillers.
+        const tiSide = 18, side = state.ref === 'R717' && ti > tiSide + 3 ? (() => {
+          const ps = getSatPsia('R717', tiSide), s1 = ps / c.lowPsia, s2 = c.highPsia / ps;
+          return { ps, s1, s2, e1: dischargeF(r, c.suctF, s1), e2: dischargeF(r, tiSide + 2, s2) };
+        })() : null;
         const alt = {
-          R717: L('Alternatives: compound screw with economizer and thermosyphon oil cooling, or an NH₃/CO₂ cascade to cut the ammonia charge. Evaporators: liquid overfeed (pumped recirculation 3:1–4:1).',
-                  'Alternativas: tornillo compound con economizador y enfriamiento de aceite por termosifón, o cascada NH₃/CO₂ para reducir la carga de amoníaco. Evaporadores: recirculación por bombas (sobrealimentación 3:1–4:1).'),
+          R717: L('Alternatives: compound screw (open screw compressors: Frick, Mycom, Vilter, GEA Grasso, Sabroe) with economizer and thermosyphon oil cooling, or an NH₃/CO₂ cascade to cut the ammonia charge. Evaporators: liquid overfeed (pumped recirculation 3:1–4:1).',
+                  'Alternativas: tornillo compound (compresores de tornillo abiertos: Frick, Mycom, Vilter, GEA Grasso, Sabroe) con economizador y enfriamiento de aceite por termosifón, o cascada NH₃/CO₂ para reducir la carga de amoníaco. Evaporadores: recirculación por bombas (sobrealimentación 3:1–4:1).'),
           R744: L('For CO₂ this is a booster system: low-temperature compressors discharge into the medium-temperature suction.',
                   'Con CO₂ esto es un sistema booster: los compresores de baja descargan en la succión de media temperatura.')
         }[state.ref] || L('Alternatives: economized scroll/screw (vapor injection) or a cascade with CO₂ in the low stage.',
@@ -1107,9 +1265,9 @@
               row(L('High stage ratio', 'Relación etapa de alta'), `${r2.toFixed(2)} : 1`),
               row(L('High stage discharge (est.)', 'Descarga etapa de alta (est.)'), Tt(d2)),
               row(L('Single stage today', 'Una etapa hoy'), `${c.ratio.toFixed(2)} : 1 · ${Tt(c.dischF)}`)
-            ]) + `<ul>${d2 > 225 ? `<li>${L(`<b>High stage still runs hot (${Tt(d2)}):</b> add thermosyphon oil cooling or water-jacketed heads on that stage.`, `<b>La etapa de alta sigue caliente (${Tt(d2)}):</b> agregar enfriamiento de aceite por termosifón o cabezas con camisa de agua en esa etapa.`)}</li>` : ''}<li>${L('The intercooler desuperheats booster gas and subcools the liquid; its pressure can also serve medium-temperature side loads (processing rooms, glycol chillers).', 'El intercooler desobrecalienta el gas del booster y subenfría el líquido; a su presión también puede alimentar cargas de media temperatura (salas de proceso, chillers de glicol).')}</li><li>${alt}</li><li>${L('Validate: set Application to the intermediate temperature and run each stage separately; both should stay below ~4.5:1 and ~250 °F.', 'Validar: corre cada etapa por separado con la temperatura intermedia; ambas deberían quedar bajo ~4.5:1 y ~250 °F.')}</li></ul>`,
+            ]) + `<ul>${d2 > 225 ? `<li>${L(`<b>High stage still runs hot (${Tt(d2)}):</b> add thermosyphon oil cooling or water-jacketed heads on that stage.`, `<b>La etapa de alta sigue caliente (${Tt(d2)}):</b> agregar enfriamiento de aceite por termosifón o cabezas con camisa de agua en esa etapa.`)}</li>` : ''}<li>${L('The intercooler desuperheats booster gas and subcools the liquid; its pressure can also serve medium-temperature side loads (processing rooms, glycol chillers).', 'El intercooler desobrecalienta el gas del booster y subenfría el líquido; a su presión también puede alimentar cargas de media temperatura (salas de proceso, chillers de glicol).')}</li>${side ? `<li>${L(`<b>Food plant option:</b> if the intermediate level also feeds process rooms or glycol chillers at 35–40 °F, it is usually set lower, around ${P(side.ps)} (${Tt(tiSide)} sat.), for enough ΔT. Then the booster runs ${side.s1.toFixed(2)}:1 (${Tt(side.e1)}) and the high stage ${side.s2.toFixed(2)}:1 (${Tt(side.e2)}). This moves work to the high stage, so it is normally an oil-injected screw with oil cooling, whose real discharge stays far below this dry-compression estimate.`, `<b>Opción planta de alimentos:</b> si el nivel intermedio también alimenta salas de proceso o chillers de glicol a 35–40 °F, suele bajarse a unos ${P(side.ps)} (${Tt(tiSide)} sat.) para tener suficiente ΔT. Entonces el booster trabaja a ${side.s1.toFixed(2)}:1 (${Tt(side.e1)}) y la etapa de alta a ${side.s2.toFixed(2)}:1 (${Tt(side.e2)}). Esto pasa trabajo a la etapa de alta, por eso normalmente es un tornillo con inyección y enfriamiento de aceite, cuya descarga real queda muy por debajo de esta estimación de compresión seca.`)}</li>` : ''}${state.ref === 'R717' && Math.max(d2, side ? side.e2 : 0) > 225 ? `<li>${L('<b>Food-grade oil (NSF H1):</b> check the oil supplier\'s maximum temperature against the high-stage discharge; many plants keep it well below 250 °F with oil cooling.', '<b>Aceite grado alimenticio (NSF H1):</b> comparar la temperatura máxima del proveedor de aceite con la descarga de la etapa de alta; muchas plantas la mantienen bien por debajo de 250 °F con enfriamiento de aceite.')}</li>` : ''}<li>${alt}</li><li>${L('Validate: set Application to the intermediate temperature and run each stage separately; both should stay below ~4.5:1 and ~250 °F.', 'Validar: corre cada etapa por separado con la temperatura intermedia; ambas deberían quedar bajo ~4.5:1 y ~250 °F.')}</li></ul>`,
             L('Geometric-mean intermediate pressure is the classic first estimate; the optimum shifts slightly with the side loads.', 'La presión intermedia por media geométrica es la estimación clásica inicial; el óptimo cambia un poco con las cargas intermedias.')),
-          data: { recommendation: 'two_stage_compression', single_stage_ratio: round1(c.ratio), intermediate_pressure_psig: round1(pi - 14.696), intermediate_saturation_F: round1(ti), booster_ratio: round1(r1), booster_discharge_F: round1(d1), high_stage_ratio: round1(r2), high_stage_discharge_F: round1(d2) }
+          data: { recommendation: 'two_stage_compression', single_stage_ratio: round1(c.ratio), intermediate_pressure_psig: round1(pi - 14.696), intermediate_saturation_F: round1(ti), booster_ratio: round1(r1), booster_discharge_F: round1(d1), high_stage_ratio: round1(r2), high_stage_discharge_F: round1(d2), ...(side ? { food_plant_option: { intermediate_saturation_F: tiSide, intermediate_pressure_psig: round1(side.ps - 14.696), booster_ratio: round1(side.s1), booster_discharge_F: round1(side.e1), high_stage_ratio: round1(side.s2), high_stage_discharge_F: round1(side.e2) } } : {}) }
         });
       } else if (!c.trans && c.dischF > 250) {
         // 2. Hot discharge but ratio still fine for one stage
@@ -1203,8 +1361,11 @@
       epa608: "U.S. EPA Section 608 — Refrigerant management, leak repair and recordkeeping",
       stoecker: "W. F. Stoecker — Industrial Refrigeration Handbook (McGraw-Hill, 1998)",
       txv: "Manufacturer TXV/EEV application guides (e.g., Sporlan, Danfoss, Emerson) — superheat setting and bulb installation",
-      comp: "Compressor manufacturer application guidelines (e.g., Copeland, Bitzer, Frick) — operating envelope and discharge temperature limits"
+      comp: "Compressor manufacturer application guidelines (e.g., Copeland, Bitzer, Frick) — operating envelope and discharge temperature limits",
+      compNh3: "Industrial ammonia compressor manuals (e.g., Frick, Mycom, Vilter, GEA Grasso, Sabroe) — operating envelope, oil and discharge temperature limits",
+      iiarPurge: "IIAR Bulletin 108 — Water Contamination in Ammonia Refrigeration Systems"
     };
+    const refText = k => REFS[state.ref === 'R717' && k === 'comp' ? 'compNh3' : k];
     const W = (en, es, refs) => ({ why: { en, es }, refs });
     const DETAIL = {
       tune: W("These targets are typical manufacturer settings for each application. Recording them as a baseline lets the team spot drift long before a failure.", "Estas metas son ajustes típicos de fabricante para cada aplicación. Registrarlas como línea base permite ver desviaciones mucho antes de una falla.", ['txv', 'hbRef', 'comp']),
@@ -1243,6 +1404,14 @@
       recCo2Hot: W("In hot climates transcritical CO₂ loses efficiency; these technologies recover most of it.", "En climas cálidos el CO₂ transcrítico pierde eficiencia; estas tecnologías recuperan la mayor parte.", ['hbRef', 'en378'])
     };
 
+    const DETAIL_NH3 = {
+      vac: W("Below atmospheric pressure, any leak pulls air and moisture in. In ammonia, air becomes non-condensables (higher head) and water dissolves in the ammonia, raising the evaporating temperature; it does not form acids.", "Bajo presión atmosférica, cualquier fuga introduce aire y humedad. En amoníaco, el aire se vuelve incondensables (más presión de alta) y el agua se disuelve en el amoníaco, elevando la temperatura de evaporación; no forma ácidos.", ['iiar6', 'stoecker', 'hbRef']),
+      dischOver: W("Discharge above ~225 °F (107 °C) at the line shortens oil and valve life. Ammonia's high isentropic exponent makes this common, which is why its compressors use oil cooling or water-jacketed heads.", "Una descarga sobre ~225 °F (107 °C) en la línea acorta la vida del aceite y de las válvulas. El alto exponente isoentrópico del amoníaco lo hace frecuente; por eso sus compresores usan enfriamiento de aceite o cabezas con camisa de agua.", ['comp', 'stoecker', 'hbRef']),
+      dLowCharge: W("Low suction with high superheat is the classic signature of missing refrigerant or a liquid-line restriction; in ammonia, check strainers and the level-control valve before blaming the charge.", "Succión baja con superheat alto es la firma clásica de falta de refrigerante o restricción en la línea de líquido; en amoníaco, revisar filtros de malla y la válvula de control de nivel antes de culpar a la carga.", ['iiar6', 'stoecker', 'iiarPurge']),
+      shHi: W("Too much superheat means part of the evaporator is starved of liquid. In ammonia this is often oil logged in the coil or a restricted strainer.", "Demasiado superheat significa que parte del evaporador no recibe líquido. En amoníaco suele ser aceite acumulado en el serpentín o un filtro de malla restringido.", ['stoecker', 'iiarPurge', 'iiar6']),
+      'note-R717': W("Ammonia has the best thermodynamic performance for industrial systems and zero GWP, but needs strict safety management and its own maintenance practices (oil draining, purging, water removal).", "El amoníaco tiene el mejor desempeño termodinámico en sistemas industriales y GWP cero, pero exige una gestión de seguridad estricta y prácticas propias de mantenimiento (drenaje de aceite, purga, eliminación de agua).", ['iiar2', 'iiar6', 'iiar9', 'stoecker', 'iiarPurge', 'comp'])
+    };
+
     const alertIndex = {}; // key -> { a, boxId }
     let detailKey = null;
     function renderDetail(scroll) {
@@ -1250,7 +1419,7 @@
       if (!detailKey) { panel.hidden = true; return; }
       const hit = alertIndex[detailKey];
       if (!hit) { $('detailStatus').textContent = t.detailGone; return; }
-      const a = hit.a, d = DETAIL[a.tip || a.key] || DETAIL[a.key];
+      const a = hit.a, dk = a.tip || a.key, d = (state.ref === 'R717' && DETAIL_NH3[dk]) || DETAIL[dk] || DETAIL[a.key];
       const steps = a.tipHtml || tipHtml(a.tip || a.key);
       $('detailStatus').textContent = '';
       $('detailBody').innerHTML = `
@@ -1258,7 +1427,7 @@
         ${d ? `<h4>${t.dWhy}</h4><p>${d.why[state.lang]}</p>` : ''}
         <h4>${t.dSteps}</h4><div class="detail-steps">${steps.replace(/<div class="tip-fine">[\s\S]*?<\/div>/g, '').replace(/<b class="tip-title">[\s\S]*?<\/b>/, '')}</div>
         <h4>${t.dCtx}</h4><p class="detail-ctx">${esc(contextNow())}</p>
-        ${d && d.refs.length ? `<h4>${t.dRefs}</h4><ol class="detail-refs">${d.refs.map(k => `<li>${REFS[k]}</li>`).join('')}</ol>` : ''}
+        ${d && d.refs.length ? `<h4>${t.dRefs}</h4><ol class="detail-refs">${[...d.refs, ...(state.ref === 'R717' && !d.refs.includes('iiar6') ? ['iiar6'] : [])].map(k => `<li>${refText(k)}</li>`).join('')}</ol>` : ''}
         <p class="tip-fine">${t.tipFine}</p>`;
       panel.hidden = false;
       if (scroll) panel.scrollIntoView({ behavior: document.body.classList.contains('anim') ? 'smooth' : 'auto', block: 'nearest' });
@@ -1290,7 +1459,7 @@
         el.className = 'alert-box ' + (a.cls || '');
         el.querySelector('.alert-msg').innerHTML = a.html;
         const tipKey = a.tip || a.key;
-        const sig = a.tipHtml ? state.lang + a.tipHtml : state.lang + tipKey;
+        const sig = a.tipHtml ? state.lang + a.tipHtml : state.lang + state.ref + tipKey;
         if (el._tipSig !== sig) {
           const tipEl = el.querySelector('.tip');
           if (a.tipHtml && tipEl && el._tipSig && el._tipSig.slice(0, 2) === state.lang) {
@@ -1330,7 +1499,7 @@
       $('compRatioMetric').textContent = `${c.ratio.toFixed(2)} : 1`;
 
       $('evapTitle').textContent = t.modes[state.mode][0];
-      $('compTypeLabel').textContent = t.modes[state.mode][1];
+      $('compTypeLabel').textContent = state.ref === 'R717' ? t.nh3Comp : t.modes[state.mode][1];
       $('svgDischTemp').textContent = formatTemp(c.dischF);
       $('svgLiqTemp').textContent = formatTemp(c.liqF);
       $('svgLiqLabel').textContent = c.trans ? t.gcOut : t.liqLine;
@@ -1437,7 +1606,7 @@
       const lowHead = headDelta !== null && (c.trans ? headDelta < -0.12 : headDelta < -8);
       const msgs = [];
       if (c.trans) msgs.push(['', t.dTrans, 'dTrans']);
-      if (lowSuct && fSh !== null && fSh > c.shF + 6) msgs.push(['warn', t.dLowCharge, 'dLowCharge']);
+      if (lowSuct && fSh !== null && fSh > c.shF + 6) msgs.push(['warn', state.ref === 'R717' ? t.dLowChargeNh3 : t.dLowCharge, 'dLowCharge']);
       else if (lowSuct) msgs.push(['warn', t.dLowLoad, 'dLowLoad']);
       if (highSuct && lowHead) msgs.push(['danger', t.dComp, 'dComp']);
       else {
