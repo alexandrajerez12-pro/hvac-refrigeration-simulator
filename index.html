@@ -39,7 +39,10 @@
     .ts-btn { display: inline-block; margin-top: 8px; background: #7c3aed; color: #fff; border: 1px solid #a78bfa; border-radius: 999px; padding: 6px 14px; min-height: 32px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
     .ts-btn:hover { background: #6d28d9; }
     .swatch-grad { width: 26px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #ef4444, #f97316 45%, #f97316 55%, #1d4ed8); display: inline-block; }
-    .legend-item[hidden] { display: none; }
+    .legend-item[hidden], .view-bar [hidden] { display: none; }
+    .view-bar button:disabled { opacity: 0.45; cursor: not-allowed; border-style: dashed; }
+    .view-na { font-size: 0.74rem; color: #fbbf24; flex: 1 1 220px; }
+    .view-bar { flex-wrap: wrap; } .view-bar button { white-space: nowrap; }
     #detail { margin-top: 14px; background: #0b1120; border: 1px solid #38bdf8; border-radius: 10px; padding: 16px 18px; }
     body.anim #detail { animation: tipIn 0.3s ease both; }
     #detail h3 { font-size: 1rem; color: var(--accent); }
@@ -328,10 +331,11 @@
     <!-- SVG diagram -->
     <div class="card svg-wrapper">
       <div class="diagram">
-        <div class="view-bar" id="viewBar" hidden>
+        <div class="view-bar" id="viewBar">
           <span data-i18n="vLabel">Diagram:</span>
           <button type="button" data-view="single" data-i18n="vSingle">Single stage</button>
           <button type="button" data-view="two" data-i18n="vTwo">Two-stage (proposed)</button>
+          <span class="view-na" id="viewNa" hidden></span>
         </div>
       <svg viewBox="0 0 800 500" id="cycleSvg">
         <defs>
@@ -628,7 +632,7 @@
         bDisch: "Discharge", liqLine: "Liquid line", gcOut: "GC outlet", bEvap: "Evap. sat.", bSuct: "Suction",
         lg1: "Hot gas (superheated)", lg2: "Condensing (saturated)", lg3: "Subcooled liquid", lg4: "Evaporating (saturated)", lg5: "Superheated vapor", lg6: "Gradient = superheat / subcooling zone", lg7: "Intermediate (saturated)",
         tsCap: "Proposed two-stage design (estimate)", tsDip: "Dip tube: gas desuperheats in liquid", tsVap: "Saturated vapor → high stage", tsCoil: p => `Subcooling coil · ${p}`, tsSub: x => `Subcooled ~${x}`, tsNote1: (a, b) => `Closed coil subcools HP liquid ${a} → ${b}`, tsNote2: p => `at ${p}, so it can feed distant evaporators.`, tsIC: "INTERCOOLER", tsFeed: "Feed valve", tsHS: "HIGH STAGE", tsBooster: "BOOSTER", tsHigh: "HIGH PRESSURE", tsInt: "INTERMEDIATE", tsLow: "LOW PRESSURE",
-        vLabel: "Diagram:", vSingle: "Single stage", vTwo: "Two-stage (proposed)", tsShow: "⇄ Show it on the diagram as two-stage", tsBack: "⇄ Back to the single-stage diagram",
+        vLabel: "Diagram:", vNa: "Two-stage not applicable", naTrans: "transcritical CO₂ (gas cooler, no intermediate condensing)", naComfort: r => `comfort duty, ratio ${r}:1 — one stage is the right choice`, naMedium: r => `medium temperature, ratio ${r}:1 — one stage is the right choice`, naCo2: "a CO₂ booster discharges into the MT suction (no intercooler)", naRatio: (r, l, d) => `ratio ${r}:1 is below ${l}:1 and discharge ${d} is within limits`, vSingle: "Single stage", vTwo: "Two-stage (proposed)", tsShow: "⇄ Show it on the diagram as two-stage", tsBack: "⇄ Back to the single-stage diagram",
         disclaimer: "Saturation pressures interpolated from P-T tables. Discharge temperature is an ideal-gas estimate with 70% isentropic efficiency: for learning, not field diagnosis.",
         vac: "inHg vac.",
         modes: {
@@ -745,7 +749,7 @@
         bDisch: "Descarga", liqLine: "Línea líquido", gcOut: "Salida GC", bEvap: "Evap. sat.", bSuct: "Succión",
         lg1: "Gas caliente (sobrecalentado)", lg2: "Condensando (saturado)", lg3: "Líquido subenfriado", lg4: "Evaporando (saturado)", lg5: "Vapor sobrecalentado", lg6: "Degradado = zona de superheat / subcooling", lg7: "Intermedio (saturado)",
         tsCap: "Diseño en dos etapas propuesto (estimado)", tsDip: "Tubo sumergido: desobrecalienta el gas", tsVap: "Vapor saturado → etapa de alta", tsCoil: p => `Serpentín de subenfriamiento · ${p}`, tsSub: x => `Subenfriado ~${x}`, tsNote1: (a, b) => `Serpentín cerrado: líquido de alta ${a} → ${b}`, tsNote2: p => `a ${p}, para alimentar evaporadores lejanos.`, tsIC: "INTERCOOLER", tsFeed: "Válvula de alimentación", tsHS: "ETAPA DE ALTA", tsBooster: "BOOSTER", tsHigh: "ALTA PRESIÓN", tsInt: "INTERMEDIA", tsLow: "BAJA PRESIÓN",
-        vLabel: "Diagrama:", vSingle: "Una etapa", vTwo: "Dos etapas (propuesto)", tsShow: "⇄ Verlo en el diagrama en dos etapas", tsBack: "⇄ Volver al diagrama de una etapa",
+        vLabel: "Diagrama:", vNa: "Dos etapas no aplica", naTrans: "CO₂ transcrítico (gas cooler, sin condensación intermedia)", naComfort: r => `confort, relación ${r}:1 — lo correcto es una etapa`, naMedium: r => `media temperatura, relación ${r}:1 — lo correcto es una etapa`, naCo2: "un booster de CO₂ descarga a la succión de MT (sin intercooler)", naRatio: (r, l, d) => `relación ${r}:1 menor a ${l}:1 y descarga ${d} dentro de límites`, vSingle: "Una etapa", vTwo: "Dos etapas (propuesto)", tsShow: "⇄ Verlo en el diagrama en dos etapas", tsBack: "⇄ Volver al diagrama de una etapa",
         disclaimer: "Presiones de saturación interpoladas de tablas P-T. La temperatura de descarga es una estimación de gas ideal con eficiencia isoentrópica del 70 %: para estudio, no para diagnóstico en campo.",
         vac: "inHg vac.",
         modes: {
@@ -938,14 +942,14 @@
         en: [
           "<b>Baseline:</b> record these targets as the equipment's reference and compare monthly readings in “Field readings vs. theory”.",
           "<b>Condenser / gas cooler coil:</b> clean every 3–6 months (monthly in dusty or coastal sites).",
-          "<b>Evaporator coil and drain pan:</b> clean every 6–12 months; check defrost on medium and low temperature.",
+          m => m === 'hvac' ? "<b>Evaporator coil and drain pan:</b> clean every 6–12 months; replace air filters every 1–3 months." : "<b>Evaporator coil and drain pan:</b> clean every 6–12 months; check the defrost cycle (time, termination) and ice build-up.",
           "<b>Filter drier:</b> replace whenever the system is opened, or when the temperature drop across it exceeds 2–3 °F (1–2 K).",
           "<b>Electrical:</b> contactors, capacitors and terminals once a year; vibration checks on large compressors and fans every quarter."
         ],
         es: [
           "<b>Línea base:</b> registra estas metas como referencia del equipo y compara las lecturas mensuales en “Lecturas de campo vs. teoría”.",
           "<b>Serpentín del condensador / gas cooler:</b> limpiar cada 3–6 meses (mensual en sitios con polvo o costeros).",
-          "<b>Serpentín del evaporador y bandeja de drenaje:</b> limpiar cada 6–12 meses; revisar deshielos en media y baja temperatura.",
+          m => m === 'hvac' ? "<b>Serpentín del evaporador y bandeja de drenaje:</b> limpiar cada 6–12 meses; cambiar filtros de aire cada 1–3 meses." : "<b>Serpentín del evaporador y bandeja de drenaje:</b> limpiar cada 6–12 meses; revisar el ciclo de deshielo (tiempo, terminación) y la acumulación de hielo.",
           "<b>Filtro deshidratador:</b> cambiarlo cada vez que se abra el sistema, o si la caída de temperatura a través de él supera 2–3 °F (1–2 K).",
           "<b>Eléctrico:</b> contactores, capacitores y bornes una vez al año; vibraciones en compresores y ventiladores grandes cada trimestre."
         ]
@@ -1126,13 +1130,13 @@
       dLowLoad: {
         en: [
           "<b>Clean:</b> evaporator coil; check fans and belts.",
-          "<b>Replace:</b> air-handler filters every 1–3 months.",
-          "<b>Check:</b> defrost cycle (medium and low temperature) and glycol/water flow: strainer, pump and pressure drop across the exchanger."
+          m => m === 'hvac' ? "<b>Replace:</b> air-handler filters every 1–3 months." : "<b>Check:</b> defrost cycle and ice on the coil.",
+          "<b>Check:</b> glycol/water flow where used: strainer, pump and pressure drop across the exchanger."
         ],
         es: [
           "<b>Limpiar:</b> serpentín del evaporador; revisar ventiladores y bandas.",
-          "<b>Cambiar:</b> filtros de las manejadoras cada 1–3 meses.",
-          "<b>Revisar:</b> ciclo de deshielo (media y baja temperatura) y caudal de glicol/agua: filtro tipo Y, bomba y caída de presión en el intercambiador."
+          m => m === 'hvac' ? "<b>Cambiar:</b> filtros de las manejadoras cada 1–3 meses." : "<b>Revisar:</b> ciclo de deshielo y hielo en el serpentín.",
+          "<b>Revisar:</b> caudal de glicol/agua donde aplique: filtro tipo Y, bomba y caída de presión en el intercambiador."
         ]
       },
       dOvercharge: {
@@ -1202,7 +1206,7 @@
         en: [
           "<b>Baseline:</b> record these targets as the equipment's reference and compare monthly readings in “Field readings vs. theory”.",
           "<b>Evaporative condenser:</b> water treatment, nozzles, drift eliminators and scale checked monthly; clean the coil at least yearly.",
-          "<b>Evaporators:</b> check hot-gas defrost (time, relief/regulator setting) and coil frost on medium and low temperature.",
+          m => m === 'hvac' ? "<b>Chiller:</b> NH₃ only inside the machine room; check the plate or shell-and-tube approach and glycol/water flow." : "<b>Evaporators:</b> check hot-gas defrost (time, relief/regulator setting) and coil frost.",
           "<b>Strainers and oil:</b> clean liquid and suction strainers when opened or when the pressure drop rises; drain oil from pots and low points on a schedule, always through a self-closing (dead-man) valve and never unattended.",
           "<b>Water in ammonia:</b> analyze the ammonia water content yearly; water raises the evaporating temperature for the same pressure. Remove it with a regenerator (ammonia still).",
           "<b>Safety (IIAR 6):</b> calibrate NH₃ detectors, test emergency ventilation and replace relief valves every 5 years."
@@ -1210,15 +1214,15 @@
         es: [
           "<b>Línea base:</b> registra estas metas como referencia del equipo y compara las lecturas mensuales en “Lecturas de campo vs. teoría”.",
           "<b>Condensador evaporativo:</b> tratamiento de agua, boquillas, eliminadores de gotas e incrustación revisados cada mes; limpiar el serpentín al menos una vez al año.",
-          "<b>Evaporadores:</b> revisar el deshielo por gas caliente (tiempo, ajuste del regulador/alivio) y la escarcha en media y baja temperatura.",
+          m => m === 'hvac' ? "<b>Chiller:</b> NH₃ solo dentro de la sala de máquinas; revisar la aproximación del intercambiador de placas o casco y tubos y el caudal de glicol/agua." : "<b>Evaporadores:</b> revisar el deshielo por gas caliente (tiempo, ajuste del regulador/alivio) y la escarcha.",
           "<b>Filtros y aceite:</b> limpiar los filtros de malla de líquido y succión al abrirlos o si sube su caída de presión; drenar aceite de potes y puntos bajos según un programa, siempre con válvula de cierre automático (dead-man) y nunca desatendido.",
           "<b>Agua en el amoníaco:</b> analizar cada año el contenido de agua del amoníaco; el agua eleva la temperatura de evaporación a la misma presión. Se elimina con un regenerador (destilador de amoníaco).",
           "<b>Seguridad (IIAR 6):</b> calibrar detectores de NH₃, probar la ventilación de emergencia y cambiar válvulas de alivio cada 5 años."
         ]
       },
       dischHi: {
-        en: ["<b>Design:</b> with a compression ratio above 8–10 (ammonia, frozen) use two-stage compression with intercooler, a compound or economized screw, or an NH₃/CO₂ cascade.", ...NH3_DISCH.en],
-        es: ["<b>Diseño:</b> con relación de compresión mayor a 8–10 (amoníaco, congelación) usar compresión en dos etapas con intercooler, tornillo compound o economizado, o cascada NH₃/CO₂.", ...NH3_DISCH.es]
+        en: ["<b>Design:</b> with a compression ratio above 8:1 in low temperature use two-stage compression with intercooler (see “⇄ two-stage” on the diagram), a compound or economized screw, or an NH₃/CO₂ cascade.", ...NH3_DISCH.en],
+        es: ["<b>Diseño:</b> con relación de compresión mayor a 8:1 en baja temperatura usar compresión en dos etapas con intercooler (ver “⇄ dos etapas” en el diagrama), tornillo compound o economizado, o cascada NH₃/CO₂.", ...NH3_DISCH.es]
       },
       dischOver: NH3_DISCH,
       dischWarn: NH3_DISCH,
@@ -1277,12 +1281,12 @@
       },
       dLowLoad: {
         en: [
-          "<b>Clean:</b> evaporator coil; check fans and the hot-gas defrost cycle (incomplete defrost leaves ice).",
+          m => m === 'hvac' ? "<b>Clean:</b> chiller exchanger surfaces; check glycol/water flow and fouling." : "<b>Clean:</b> evaporator coil; check fans and the hot-gas defrost cycle (incomplete defrost leaves ice).",
           "<b>Check:</b> oil logged in the evaporator, and water in the ammonia (raises the boiling point).",
           "<b>Check:</b> glycol/water flow on plate or shell-and-tube exchangers: strainer, pump and pressure drop."
         ],
         es: [
-          "<b>Limpiar:</b> serpentín del evaporador; revisar ventiladores y el ciclo de deshielo por gas caliente (un deshielo incompleto deja hielo).",
+          m => m === 'hvac' ? "<b>Limpiar:</b> superficies del intercambiador del chiller; revisar caudal de glicol/agua e incrustación." : "<b>Limpiar:</b> serpentín del evaporador; revisar ventiladores y el ciclo de deshielo por gas caliente (un deshielo incompleto deja hielo).",
           "<b>Revisar:</b> aceite acumulado en el evaporador y agua en el amoníaco (eleva el punto de ebullición).",
           "<b>Revisar:</b> caudal de glicol/agua en intercambiadores de placas o de casco y tubos: filtro, bomba y caída de presión."
         ]
@@ -1345,17 +1349,17 @@
     // Commercial halocarbons (HFC / HFO blends: R-404A, R-134a, R-410A and replacements R-448A, R-449A, R-513A)
     const HFC_DISCH = {
       en: [
-        "<b>Design:</b> in low temperature (frozen) use two-stage semi-hermetic compressors, liquid injection (e.g., Bitzer CIC, Copeland DTC valve), a head fan, vapor injection (EVI) or mechanical subcooling.",
+        m => m === 'frozen' ? "<b>Design:</b> in low temperature use two-stage semi-hermetic compressors, liquid injection (e.g., Bitzer CIC, Copeland DTC valve), a head fan, vapor injection (EVI) or mechanical subcooling." : "<b>Design:</b> at this duty the ratio is moderate, so a hot discharge usually points to high suction superheat, a dirty condenser or low charge rather than a need for more stages; liquid or vapor injection (EVI) is the add-on if it persists.",
         "<b>Act now:</b> clean the air- or water-cooled condenser, check the fans and set the head-pressure control correctly.",
-        "<b>Check:</b> superheat at the compressor (about 20 °F in low temperature) and the return gas temperature within the compressor envelope (often ~65 °F max in low temperature); refrigerant charge; liquid or vapor injection valve.",
+        m => m === 'frozen' ? "<b>Check:</b> superheat at the compressor (about 20 °F in low temperature) and the return gas temperature within the compressor envelope (often ~65 °F max in low temperature); refrigerant charge; liquid or vapor injection valve." : "<b>Check:</b> superheat at the compressor within the manufacturer's range, return gas temperature, refrigerant charge and condenser airflow.",
         "<b>Oil & moisture:</b> acid test every 6–12 months. If the POE oil is acidic or dark, change the oil and install solid-core / acid-removal filter driers in the liquid and suction lines, then replace them once the test is clean.",
         "<b>Track:</b> log the discharge line temperature weekly, 6 in (15 cm) from the service valve. A rising trend points to valve wear or condenser fouling.",
         "<b>Service life:</b> semi-hermetic reciprocating and scroll compressors (Copeland, Bitzer, Tecumseh, Danfoss) typically last 10–20 years; reciprocating valve plates suffer first at high discharge."
       ],
       es: [
-        "<b>Diseño:</b> en baja temperatura (congelados) usar compresores semiherméticos de dos etapas, inyección de líquido (p. ej. Bitzer CIC, válvula DTC de Copeland), ventilador de culata, inyección de vapor (EVI) o subenfriamiento mecánico.",
+        m => m === 'frozen' ? "<b>Diseño:</b> en baja temperatura usar compresores semiherméticos de dos etapas, inyección de líquido (p. ej. Bitzer CIC, válvula DTC de Copeland), ventilador de culata, inyección de vapor (EVI) o subenfriamiento mecánico." : "<b>Diseño:</b> en esta aplicación la relación es moderada, así que una descarga caliente suele indicar superheat de succión alto, condensador sucio o falta de carga, no la necesidad de más etapas; si persiste, se agrega inyección de líquido o de vapor (EVI).",
         "<b>Actuar ya:</b> limpiar el condensador enfriado por aire o agua, revisar ventiladores y ajustar correctamente el control de presión de condensación.",
-        "<b>Revisar:</b> superheat en el compresor (unos 20 °F en baja temperatura) y temperatura del gas de retorno dentro de la envolvente del compresor (a menudo ~65 °F máx. en baja temperatura); carga de refrigerante; válvula de inyección de líquido o vapor.",
+        m => m === 'frozen' ? "<b>Revisar:</b> superheat en el compresor (unos 20 °F en baja temperatura) y temperatura del gas de retorno dentro de la envolvente del compresor (a menudo ~65 °F máx. en baja temperatura); carga de refrigerante; válvula de inyección de líquido o vapor." : "<b>Revisar:</b> superheat en el compresor dentro del rango del fabricante, temperatura del gas de retorno, carga de refrigerante y flujo de aire del condensador.",
         "<b>Aceite y humedad:</b> prueba de acidez cada 6–12 meses. Si el aceite POE está ácido u oscuro, cambiar el aceite e instalar filtros deshidratadores de núcleo sólido / antiácido en líneas de líquido y succión, y reemplazarlos cuando la prueba salga limpia.",
         "<b>Seguimiento:</b> registrar cada semana la temperatura de la línea de descarga a 6 in (15 cm) de la válvula de servicio. Si sube con el tiempo, indica desgaste de válvulas o condensador sucio.",
         "<b>Vida útil:</b> los compresores semiherméticos reciprocantes y scroll (Copeland, Bitzer, Tecumseh, Danfoss) duran típicamente 10–20 años; los platos de válvulas de los reciprocantes son lo primero que sufre con descargas altas."
@@ -1372,7 +1376,8 @@
       const tp = tipList(key);
       if (!tp) return '';
       const t = T();
-      return `<b class="tip-title">${t.tipTitle}</b><ul>${tp[state.lang].map(i => `<li>${i}</li>`).join('')}</ul><div class="tip-fine">${t.tipFine}</div>`;
+      const items = tp[state.lang].map(i => typeof i === 'function' ? i(state.mode) : i).filter(Boolean);
+      return `<b class="tip-title">${t.tipTitle}</b><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul><div class="tip-fine">${t.tipFine}</div>`;
     }
 
     // ---------------- Technology recommendations (only when the case warrants it) ----------------
@@ -1383,6 +1388,15 @@
     // Never for comfort / chillers / medium temperature, where the ratio is low and a second stage does not pay back.
     const TS_RATIO = { R717: 8, R744: 4.5 };
     const tsApplies = c => !c.trans && state.mode === 'frozen' && c.evapF <= -10 && (c.ratio > (TS_RATIO[state.ref] || 10) || c.dischF > 250);
+    // Why the two-stage view is not available (shown next to the disabled button)
+    function tsReason(c) {
+      const t = T(), lim = TS_RATIO[state.ref] || 10;
+      if (c.trans) return t.naTrans;
+      if (state.mode === 'hvac') return t.naComfort(c.ratio.toFixed(1));
+      if (state.mode === 'medium') return t.naMedium(c.ratio.toFixed(1));
+      if (state.ref === 'R744' && tsApplies(c)) return t.naCo2;
+      return t.naRatio(c.ratio.toFixed(1), lim, formatTemp(c.dischF));
+    }
     const tsActive = c => state.view === 'two' && tsApplies(c) && state.ref !== 'R744';
     function twoStageCalc(c) {
       const pi = Math.sqrt(c.lowPsia * c.highPsia);
@@ -1421,8 +1435,8 @@
                           'Alternativas: scroll/tornillo economizado (inyección de vapor) o cascada con CO₂ en la etapa baja.');
         out.push({
           key: 'recTwoStage', cls: 'rec',
-          html: tsActive(c) ? `<strong>${L('🛠 Two-stage applied in the diagram', '🛠 Doble etapa aplicada en el diagrama')}:</strong> ${L(`booster ${r1.toFixed(2)}:1 (${Tt(d1)}), high stage ${r2.toFixed(2)}:1 (${Tt(d2)}), intermediate ${P(pi)} · ${Tt(ti)} sat. A single stage would run ${c.ratio.toFixed(1)}:1 and ${Tt(c.dischF)}.`, `booster ${r1.toFixed(2)}:1 (${Tt(d1)}), etapa de alta ${r2.toFixed(2)}:1 (${Tt(d2)}), intermedia ${P(pi)} · ${Tt(ti)} sat. En una etapa serían ${c.ratio.toFixed(1)}:1 y ${Tt(c.dischF)}.`)}` : `<strong>${head}:</strong> ${L(`single stage is not viable here (ratio ${c.ratio.toFixed(1)}:1, discharge ${Tt(c.dischF)}). Use two-stage compression with intercooler.`,
-                                               `una sola etapa no es viable aquí (relación ${c.ratio.toFixed(1)}:1, descarga ${Tt(c.dischF)}). Usar compresión en dos etapas con intercooler.`)}`,
+          html: tsActive(c) ? `<strong>${L('🛠 Two-stage applied in the diagram', '🛠 Doble etapa aplicada en el diagrama')}:</strong> ${L(`booster ${r1.toFixed(2)}:1 (${Tt(d1)}), high stage ${r2.toFixed(2)}:1 (${Tt(d2)}), intermediate ${P(pi)} · ${Tt(ti)} sat. A single stage would run ${c.ratio.toFixed(1)}:1 and ${Tt(c.dischF)}.`, `booster ${r1.toFixed(2)}:1 (${Tt(d1)}), etapa de alta ${r2.toFixed(2)}:1 (${Tt(d2)}), intermedia ${P(pi)} · ${Tt(ti)} sat. En una etapa serían ${c.ratio.toFixed(1)}:1 y ${Tt(c.dischF)}.`)}` : `<strong>${head}:</strong> ${L(`single stage is not viable here (ratio ${c.ratio.toFixed(1)}:1, discharge ${Tt(c.dischF)}). ${state.ref === 'R744' ? 'Use a CO₂ booster system: low-temperature compressors discharging into the medium-temperature suction.' : 'Use two-stage compression with intercooler.'}`,
+                                               `una sola etapa no es viable aquí (relación ${c.ratio.toFixed(1)}:1, descarga ${Tt(c.dischF)}). ${state.ref === 'R744' ? 'Usar un sistema booster de CO₂: compresores de baja temperatura que descargan en la succión de media temperatura.' : 'Usar compresión en dos etapas con intercooler.'}`)}`,
           tipHtml: tipWrap(L('Suggested two-stage design for these conditions', 'Diseño en dos etapas sugerido para estas condiciones'),
             table([
               row(L('Intermediate pressure (√ Plow·Phigh)', 'Presión intermedia (√ Pbaja·Palta)'), `${P(pi)} · ${Tt(ti)} sat.`),
@@ -1450,7 +1464,7 @@
           key: 'recCooling', cls: 'rec',
           html: `<strong>${head}:</strong> ${L(`the compression ratio (${c.ratio.toFixed(1)}:1) is fine for one stage, but discharge is ${Tt(c.dischF)}: add compressor cooling.`, `la relación (${c.ratio.toFixed(1)}:1) es buena para una etapa, pero la descarga está en ${Tt(c.dischF)}: agregar enfriamiento al compresor.`)}`,
           tipHtml: tipWrap(L('Cooling options', 'Opciones de enfriamiento'), `<ul>
-            <li>${L('<b>Thermosyphon oil cooling</b> (screws) or <b>water-jacketed heads</b> (reciprocating): the standard for ammonia.', '<b>Enfriamiento de aceite por termosifón</b> (tornillos) o <b>cabezas con camisa de agua</b> (reciprocantes): lo estándar en amoníaco.')}</li>
+            <li>${state.ref === 'R717' ? L('<b>Thermosyphon oil cooling</b> (screws) or <b>water-jacketed heads</b> (reciprocating): the standard for ammonia.', '<b>Enfriamiento de aceite por termosifón</b> (tornillos) o <b>cabezas con camisa de agua</b> (reciprocantes): lo estándar en amoníaco.') : L('<b>Head fan</b> or <b>vapor injection (EVI)</b> per the compressor manufacturer.', '<b>Ventilador de culata</b> o <b>inyección de vapor (EVI)</b> según el fabricante del compresor.')}</li>
             <li>${L('<b>Liquid injection</b> into the compressor, controlled by discharge temperature.', '<b>Inyección de líquido</b> al compresor, controlada por temperatura de descarga.')}</li>
             <li>${L(`<b>Lower suction superheat</b> at the compressor: going from ${D(c.shF)} to ${D(Math.max(2, c.shF - 5))} gives ${Tt(dischargeF(r, c.evapF + Math.max(2, c.shF - 5), c.ratio))}.`, `<b>Bajar el superheat</b> en el compresor: de ${D(c.shF)} a ${D(Math.max(2, c.shF - 5))} da ${Tt(dischargeF(r, c.evapF + Math.max(2, c.shF - 5), c.ratio))}.`)}</li>
           </ul>`),
@@ -1595,10 +1609,12 @@
     const HFC_WHY = W("High discharge temperature breaks down POE oil. With any moisture it forms acids, which attack motor insulation and cause copper plating on bearings and valve surfaces; valve plates (reciprocating) and scroll tips then fail. Zeotropic blends such as R-448A / R-449A have a large temperature glide (~8–10 °F) and run hotter discharge than R-404A, so low-temperature retrofits often need liquid or vapor injection.",
       "Una temperatura de descarga alta degrada el aceite POE. Con algo de humedad forma ácidos, que atacan el aislamiento del motor y provocan cobrizado (copper plating) en rodamientos y superficies de válvulas; luego fallan los platos de válvulas (reciprocantes) y las puntas de las espirales (scroll). Las mezclas zeotrópicas como R-448A / R-449A tienen un deslizamiento de temperatura (glide) alto (~8–10 °F) y descargan más caliente que el R-404A, por eso las conversiones en baja temperatura suelen requerir inyección de líquido o vapor.",
       ['comp', 'hbRef', 'ashrae34', 'epa608']);
+    const HFC_WHY_GEN = W(HFC_WHY.why.en.split(' Zeotropic')[0], HFC_WHY.why.es.split(' Las mezclas')[0], HFC_WHY.refs);
     const DETAIL_BY = {
       nh3: DETAIL_NH3,
       co2: { trans: CO2_WHY, dischHi: CO2_WHY, dischOver: CO2_WHY, dischWarn: CO2_WHY, dDisch: CO2_WHY },
-      hfc: { dischHi: HFC_WHY, dischOver: HFC_WHY, dischWarn: HFC_WHY, dDisch: HFC_WHY }
+      // the R-448A / R-449A glide note only matters when R-404A (which they replace) is selected
+      get hfc() { const w = state.ref === 'R404A' ? HFC_WHY : HFC_WHY_GEN; return { dischHi: w, dischOver: w, dischWarn: w, dDisch: w }; }
     };
 
     const alertIndex = {}; // key -> { a, boxId }
@@ -1681,7 +1697,11 @@
       const t = T(), can = lastRecs.some(x => x.key === 'recTwoStage') && state.ref !== 'R744'; // a CO2 booster discharges into the MT suction, not into this intercooler
       if (!can) state.view = 'single'; // leaving the scenario returns to the single-stage diagram
       const two = state.view === 'two';
-      $('viewBar').hidden = !can;
+      const twoBtn = document.querySelector('#viewBar [data-view="two"]');
+      twoBtn.disabled = !can;
+      twoBtn.title = can ? '' : tsReason(c);
+      $('viewNa').hidden = can;
+      $('viewNa').textContent = can ? '' : `${t.vNa}: ${tsReason(c)}`;
       document.querySelectorAll('#viewBar [data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
       $('ssView').setAttribute('display', two ? 'none' : 'inline');
       $('tsView').setAttribute('display', two ? 'inline' : 'none');
@@ -1712,7 +1732,7 @@
       const b = e.target.closest('[data-act="ts"]');
       if (b) { e.stopPropagation(); e.preventDefault(); setView(state.view === 'two' ? 'single' : 'two'); return; }
       const v = e.target.closest('#viewBar [data-view]');
-      if (v) setView(v.dataset.view);
+      if (v && !v.disabled) setView(v.dataset.view);
     }, true);
     // ---------------- Simulator ----------------
     function updateSimulation() {
