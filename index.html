@@ -412,7 +412,7 @@
           <rect x="20" y="158" width="760" height="174" rx="12" fill="rgba(20,184,166,0.06)" stroke="rgba(20,184,166,0.3)" />
           <rect x="20" y="340" width="760" height="140" rx="12" fill="rgba(6,182,212,0.05)" stroke="rgba(6,182,212,0.2)" />
           <text x="40" y="40" fill="#f87171" font-size="12" font-weight="bold" id="tsHighLbl">--</text>
-          <text x="40" y="240" fill="#2dd4bf" font-size="12" font-weight="bold" id="tsIntLbl">--</text>
+          <text x="40" y="226" fill="#2dd4bf" font-size="12" font-weight="bold" id="tsIntLbl">--</text>
           <text x="760" y="470" fill="#22d3ee" font-size="12" font-weight="bold" text-anchor="end" id="tsLowLbl">--</text>
           <text x="760" y="40" fill="#c4b5fd" font-size="11" font-style="italic" text-anchor="end" data-i18n="tsCap">Proposed two-stage design (estimate)</text>
 
@@ -423,6 +423,7 @@
           <path d="M 380 208 L 380 196 L 110 196 L 110 184" fill="none" stroke="#14b8a6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
           <path d="M 110 304 L 110 280 L 360 280" fill="none" stroke="#f87171" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
           <path d="M 446 292 L 620 292 L 620 312" fill="none" stroke="#1e3a8a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="700" cy="165" r="7" fill="#1d4ed8" stroke="#e2e8f0" stroke-width="2" />
           <path d="M 620 366 L 620 425 L 550 425" fill="none" stroke="#06b6d4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
           <path d="M 250 425 L 110 425 L 110 372" fill="none" stroke="#a855f7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
           <g stroke="rgba(255,255,255,0.55)" stroke-width="3" fill="none">
@@ -443,6 +444,14 @@
           <rect x="360" y="208" width="80" height="96" rx="14" fill="#0f172a" stroke="#e2e8f0" stroke-width="3" />
           <rect x="363" y="256" width="74" height="45" rx="10" fill="#14b8a6" opacity="0.85" />
           <path d="M 446 250 L 372 260 L 430 270 L 372 281 L 446 292" fill="none" stroke="#93c5fd" stroke-width="3" />
+          <path d="M 352 280 L 376 280 L 376 296" fill="none" stroke="#f87171" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+          <g fill="none" stroke="#fecaca" stroke-width="1.2" opacity="0.9"><circle cx="372" cy="290" r="2.2" /><circle cx="380" cy="284" r="1.8" /><circle cx="374" cy="273" r="2" /><circle cx="384" cy="266" r="1.6" /><circle cx="378" cy="259" r="1.4" /></g>
+          <text x="452" y="242" class="comp-sub" fill="#93c5fd" id="tsCoilLbl">--</text>
+          <text x="456" y="282" class="comp-sub" fill="#bfdbfe" id="tsSubLbl">--</text>
+          <text x="40" y="240" font-size="10" fill="#94a3b8" id="tsNote1">--</text>
+          <text x="40" y="252" font-size="10" fill="#94a3b8" id="tsNote2">--</text>
+          <text x="150" y="268" font-size="10" fill="#fca5a5" data-i18n="tsDip">Dip tube: gas desuperheats in liquid</text>
+          <text x="160" y="186" font-size="10" fill="#5eead4" data-i18n="tsVap">Saturated vapor → high stage</text>
           <text x="400" y="322" text-anchor="middle" class="comp-label" data-i18n="tsIC">INTERCOOLER</text>
 
           <path d="M 545 153 L 545 177 L 515 153 L 515 177 Z" fill="#1e293b" stroke="#e2e8f0" stroke-width="2" stroke-linejoin="round" />
@@ -617,7 +626,7 @@
         svgComp: "COMPRESSOR", svgTxv1: "EXPANSION", svgTxv2: "VALVE",
         bDisch: "Discharge", liqLine: "Liquid line", gcOut: "GC outlet", bEvap: "Evap. sat.", bSuct: "Suction",
         lg1: "Hot gas (superheated)", lg2: "Condensing (saturated)", lg3: "Subcooled liquid", lg4: "Evaporating (saturated)", lg5: "Superheated vapor", lg6: "Gradient = superheat / subcooling zone", lg7: "Intermediate (saturated)",
-        tsCap: "Proposed two-stage design (estimate)", tsIC: "INTERCOOLER", tsFeed: "Feed valve", tsHS: "HIGH STAGE", tsBooster: "BOOSTER", tsHigh: "HIGH PRESSURE", tsInt: "INTERMEDIATE", tsLow: "LOW PRESSURE",
+        tsCap: "Proposed two-stage design (estimate)", tsDip: "Dip tube: gas desuperheats in liquid", tsVap: "Saturated vapor → high stage", tsCoil: p => `Subcooling coil · ${p}`, tsSub: x => `Subcooled ~${x}`, tsNote1: (a, b) => `Closed coil subcools HP liquid ${a} → ${b}`, tsNote2: p => `at ${p}, so it can feed distant evaporators.`, tsIC: "INTERCOOLER", tsFeed: "Feed valve", tsHS: "HIGH STAGE", tsBooster: "BOOSTER", tsHigh: "HIGH PRESSURE", tsInt: "INTERMEDIATE", tsLow: "LOW PRESSURE",
         vLabel: "Diagram:", vSingle: "Single stage", vTwo: "Two-stage (proposed)", tsShow: "⇄ Show it on the diagram as two-stage", tsBack: "⇄ Back to the single-stage diagram",
         disclaimer: "Saturation pressures interpolated from P-T tables. Discharge temperature is an ideal-gas estimate with 70% isentropic efficiency: for learning, not field diagnosis.",
         vac: "inHg vac.",
@@ -731,7 +740,7 @@
         svgComp: "COMPRESOR", svgTxv1: "VÁLVULA DE", svgTxv2: "EXPANSIÓN",
         bDisch: "Descarga", liqLine: "Línea líquido", gcOut: "Salida GC", bEvap: "Evap. sat.", bSuct: "Succión",
         lg1: "Gas caliente (sobrecalentado)", lg2: "Condensando (saturado)", lg3: "Líquido subenfriado", lg4: "Evaporando (saturado)", lg5: "Vapor sobrecalentado", lg6: "Degradado = zona de superheat / subcooling", lg7: "Intermedio (saturado)",
-        tsCap: "Diseño en dos etapas propuesto (estimado)", tsIC: "INTERCOOLER", tsFeed: "Válvula de alimentación", tsHS: "ETAPA DE ALTA", tsBooster: "BOOSTER", tsHigh: "ALTA PRESIÓN", tsInt: "INTERMEDIA", tsLow: "BAJA PRESIÓN",
+        tsCap: "Diseño en dos etapas propuesto (estimado)", tsDip: "Tubo sumergido: desobrecalienta el gas", tsVap: "Vapor saturado → etapa de alta", tsCoil: p => `Serpentín de subenfriamiento · ${p}`, tsSub: x => `Subenfriado ~${x}`, tsNote1: (a, b) => `Serpentín cerrado: líquido de alta ${a} → ${b}`, tsNote2: p => `a ${p}, para alimentar evaporadores lejanos.`, tsIC: "INTERCOOLER", tsFeed: "Válvula de alimentación", tsHS: "ETAPA DE ALTA", tsBooster: "BOOSTER", tsHigh: "ALTA PRESIÓN", tsInt: "INTERMEDIA", tsLow: "BAJA PRESIÓN",
         vLabel: "Diagrama:", vSingle: "Una etapa", vTwo: "Dos etapas (propuesto)", tsShow: "⇄ Verlo en el diagrama en dos etapas", tsBack: "⇄ Volver al diagrama de una etapa",
         disclaimer: "Presiones de saturación interpoladas de tablas P-T. La temperatura de descarga es una estimación de gas ideal con eficiencia isoentrópica del 70 %: para estudio, no para diagnóstico en campo.",
         vac: "inHg vac.",
@@ -1362,11 +1371,18 @@
     // ---------------- Technology recommendations (only when the case warrants it) ----------------
     // Each returns { key, cls:'rec', html (short message), tipHtml (specific, computed suggestion), data (for Copy for AI) }
     const SAT_COND = '#f97316';
+    // Two-stage is suggested only for low-temperature duty (evaporating ≤ -10 °F) with a high overall ratio
+    // (> 8:1 ammonia, > 10:1 halocarbons, > 4.5:1 CO2 booster) or an unsafe single-stage discharge (> 250 °F).
+    // Never for comfort / chillers / medium temperature, where the ratio is low and a second stage does not pay back.
+    const TS_RATIO = { R717: 8, R744: 4.5 };
+    const tsApplies = c => !c.trans && state.mode === 'frozen' && c.evapF <= -10 && (c.ratio > (TS_RATIO[state.ref] || 10) || c.dischF > 250);
     function twoStageCalc(c) {
       const pi = Math.sqrt(c.lowPsia * c.highPsia);
       const ti = getSatTempF(state.ref, pi);
       const r1 = pi / c.lowPsia, r2 = c.highPsia / pi;
-      return { pi, ti, r1, r2, d1: dischargeF(c.r, c.suctF, r1), d2: dischargeF(c.r, ti + 2, r2) };
+      // Closed (shell-and-coil) intercooler: HP liquid leaves the coil ~10 °F above the intermediate saturation.
+      const liqIn = c.liqF, liqOut = Math.min(c.liqF, ti + 10);
+      return { pi, ti, r1, r2, d1: dischargeF(c.r, c.suctF, r1), d2: dischargeF(c.r, ti + 2, r2), liqIn, liqOut };
     }
     const tsButton = () => `<button type="button" class="ts-btn" data-act="ts">${state.view === 'two' ? T().tsBack : T().tsShow}</button>`;
 
@@ -1381,7 +1397,7 @@
       const round1 = v => Math.round(v * 10) / 10;
 
       // 1. Two-stage / compound / cascade when one stage is not viable
-      if (!c.trans && c.ratio > (state.ref === 'R744' ? 4.5 : 7.5)) {
+      if (tsApplies(c)) {
         const { pi, ti, r1, r2, d1, d2 } = twoStageCalc(c);
         // Food plants often set the NH3 intermediate near 18 °F so it can also feed 35–40 °F process rooms / glycol chillers.
         const tiSide = 18, side = state.ref === 'R717' && ti > tiSide + 3 ? (() => {
@@ -1407,9 +1423,18 @@
               row(L('High stage ratio', 'Relación etapa de alta'), `${r2.toFixed(2)} : 1`),
               row(L('High stage discharge (est.)', 'Descarga etapa de alta (est.)'), Tt(d2)),
               row(L('Single stage today', 'Una etapa hoy'), `${c.ratio.toFixed(2)} : 1 · ${Tt(c.dischF)}`)
-            ]) + tsButton() + `<ul>${d2 > 225 ? `<li>${L(`<b>High stage still runs hot (${Tt(d2)}):</b> add thermosyphon oil cooling or water-jacketed heads on that stage.`, `<b>La etapa de alta sigue caliente (${Tt(d2)}):</b> agregar enfriamiento de aceite por termosifón o cabezas con camisa de agua en esa etapa.`)}</li>` : ''}<li>${L('The intercooler desuperheats booster gas and subcools the liquid; its pressure can also serve medium-temperature side loads (processing rooms, glycol chillers).', 'El intercooler desobrecalienta el gas del booster y subenfría el líquido; a su presión también puede alimentar cargas de media temperatura (salas de proceso, chillers de glicol).')}</li>${side ? `<li>${L(`<b>Food plant option:</b> if the intermediate level also feeds process rooms or glycol chillers at 35–40 °F, it is usually set lower, around ${P(side.ps)} (${Tt(tiSide)} sat.), for enough ΔT. Then the booster runs ${side.s1.toFixed(2)}:1 (${Tt(side.e1)}) and the high stage ${side.s2.toFixed(2)}:1 (${Tt(side.e2)}). This moves work to the high stage, so it is normally an oil-injected screw with oil cooling, whose real discharge stays far below this dry-compression estimate.`, `<b>Opción planta de alimentos:</b> si el nivel intermedio también alimenta salas de proceso o chillers de glicol a 35–40 °F, suele bajarse a unos ${P(side.ps)} (${Tt(tiSide)} sat.) para tener suficiente ΔT. Entonces el booster trabaja a ${side.s1.toFixed(2)}:1 (${Tt(side.e1)}) y la etapa de alta a ${side.s2.toFixed(2)}:1 (${Tt(side.e2)}). Esto pasa trabajo a la etapa de alta, por eso normalmente es un tornillo con inyección y enfriamiento de aceite, cuya descarga real queda muy por debajo de esta estimación de compresión seca.`)}</li>` : ''}${state.ref === 'R717' && Math.max(d2, side ? side.e2 : 0) > 225 ? `<li>${L('<b>Food-grade oil (NSF H1):</b> check the oil supplier\'s maximum temperature against the high-stage discharge; many plants keep it well below 250 °F with oil cooling.', '<b>Aceite grado alimenticio (NSF H1):</b> comparar la temperatura máxima del proveedor de aceite con la descarga de la etapa de alta; muchas plantas la mantienen bien por debajo de 250 °F con enfriamiento de aceite.')}</li>` : ''}<li>${alt}</li><li>${L('Validate: set Application to the intermediate temperature and run each stage separately; both should stay below ~4.5:1 and ~250 °F.', 'Validar: corre cada etapa por separado con la temperatura intermedia; ambas deberían quedar bajo ~4.5:1 y ~250 °F.')}</li></ul>`,
+            ]) + (state.ref !== 'R744' ? tsButton() : '') + `<ul>${d2 > 225 ? `<li>${L(`<b>High stage still runs hot (${Tt(d2)}):</b> add thermosyphon oil cooling or water-jacketed heads on that stage.`, `<b>La etapa de alta sigue caliente (${Tt(d2)}):</b> agregar enfriamiento de aceite por termosifón o cabezas con camisa de agua en esa etapa.`)}</li>` : ''}<li>${L('The intercooler desuperheats booster gas and subcools the liquid; its pressure can also serve medium-temperature side loads (processing rooms, glycol chillers).', 'El intercooler desobrecalienta el gas del booster y subenfría el líquido; a su presión también puede alimentar cargas de media temperatura (salas de proceso, chillers de glicol).')}</li>${side ? `<li>${L(`<b>Food plant option:</b> if the intermediate level also feeds process rooms or glycol chillers at 35–40 °F, it is usually set lower, around ${P(side.ps)} (${Tt(tiSide)} sat.), for enough ΔT. Then the booster runs ${side.s1.toFixed(2)}:1 (${Tt(side.e1)}) and the high stage ${side.s2.toFixed(2)}:1 (${Tt(side.e2)}). This moves work to the high stage, so it is normally an oil-injected screw with oil cooling, whose real discharge stays far below this dry-compression estimate.`, `<b>Opción planta de alimentos:</b> si el nivel intermedio también alimenta salas de proceso o chillers de glicol a 35–40 °F, suele bajarse a unos ${P(side.ps)} (${Tt(tiSide)} sat.) para tener suficiente ΔT. Entonces el booster trabaja a ${side.s1.toFixed(2)}:1 (${Tt(side.e1)}) y la etapa de alta a ${side.s2.toFixed(2)}:1 (${Tt(side.e2)}). Esto pasa trabajo a la etapa de alta, por eso normalmente es un tornillo con inyección y enfriamiento de aceite, cuya descarga real queda muy por debajo de esta estimación de compresión seca.`)}</li>` : ''}${state.ref === 'R717' && Math.max(d2, side ? side.e2 : 0) > 225 ? `<li>${L('<b>Food-grade oil (NSF H1):</b> check the oil supplier\'s maximum temperature against the high-stage discharge; many plants keep it well below 250 °F with oil cooling.', '<b>Aceite grado alimenticio (NSF H1):</b> comparar la temperatura máxima del proveedor de aceite con la descarga de la etapa de alta; muchas plantas la mantienen bien por debajo de 250 °F con enfriamiento de aceite.')}</li>` : ''}<li>${alt}</li><li>${L('Validate: set Application to the intermediate temperature and run each stage separately; both should stay below ~4.5:1 and ~250 °F.', 'Validar: corre cada etapa por separado con la temperatura intermedia; ambas deberían quedar bajo ~4.5:1 y ~250 °F.')}</li></ul>`,
             L('Geometric-mean intermediate pressure is the classic first estimate; the optimum shifts slightly with the side loads.', 'La presión intermedia por media geométrica es la estimación clásica inicial; el óptimo cambia un poco con las cargas intermedias.')),
-          data: { recommendation: 'two_stage_compression', single_stage_ratio: round1(c.ratio), intermediate_pressure_psig: round1(pi - 14.696), intermediate_saturation_F: round1(ti), booster_ratio: round1(r1), booster_discharge_F: round1(d1), high_stage_ratio: round1(r2), high_stage_discharge_F: round1(d2), ...(side ? { food_plant_option: { intermediate_saturation_F: tiSide, intermediate_pressure_psig: round1(side.ps - 14.696), booster_ratio: round1(side.s1), booster_discharge_F: round1(side.e1), high_stage_ratio: round1(side.s2), high_stage_discharge_F: round1(side.e2) } } : {}) }
+          detailHtml: `<h4>${L('Closed vs. open intercooler', 'Intercooler cerrado vs. abierto')}</h4><ul>
+            <li>${L(`<b>Closed (shell-and-coil, shown):</b> the high-pressure liquid runs through a coil inside the vessel and leaves subcooled to about ${Tt(Math.min(c.liqF, ti + 10))}, still at ${P(c.highPsia)}. That pressure is what pushes liquid to distant or elevated evaporators without flashing.`, `<b>Cerrado (casco y serpentín, el del diagrama):</b> el líquido de alta pasa por un serpentín dentro del recipiente y sale subenfriado a unos ${Tt(Math.min(c.liqF, ti + 10))}, todavía a ${P(c.highPsia)}. Esa presión es la que empuja el líquido a evaporadores lejanos o elevados sin que se evapore en la línea.`)}</li>
+            <li>${L(`<b>Open flash tank (alternative):</b> all the condenser liquid goes through one valve into the vessel; no coil. The liquid is cooled all the way to saturation (${Tt(ti)}), which is the most efficient option, but it leaves at the intermediate pressure (${P(pi)}) instead of ${P(c.highPsia)}, so there is less pressure difference for distant expansion valves. It suits compact plants or pumped-recirculation systems fed from the intermediate vessel.`, `<b>Tanque flash abierto (alternativa):</b> todo el líquido del condensador pasa por una sola válvula al recipiente; sin serpentín. El líquido se enfría hasta la saturación (${Tt(ti)}), lo más eficiente, pero sale a la presión intermedia (${P(pi)}) en lugar de ${P(c.highPsia)}, con menos diferencial para válvulas de expansión lejanas. Conviene en plantas compactas o con recirculación por bombas alimentada desde el recipiente intermedio.`)}</li>
+          </ul>
+          <h4>${L('Level control in a real plant', 'Control de nivel en una planta real')}</h4><ul>
+            <li>${L('A <b>level switch</b> (mechanical float or capacitive / magnetostrictive probe) opens a <b>solenoid valve</b> upstream of a <b>hand expansion valve</b> that sets the flow; a <b>modulating motorized valve</b> with a level transmitter is the alternative.', 'Un <b>interruptor de nivel</b> (flotador mecánico o sonda capacitiva / magnetostrictiva) abre una <b>válvula solenoide</b> aguas arriba de una <b>válvula de expansión manual</b> que fija el caudal; la alternativa es una <b>válvula motorizada modulante</b> con transmisor de nivel.')}</li>
+            <li>${L('An independent <b>high-level cutout</b> (alarm and stop of the high stage) protects that compressor from liquid slugging; test it on the inspection schedule.', 'Un <b>corte por alto nivel</b> independiente (alarma y paro de la etapa de alta) protege a ese compresor contra golpes de líquido; probarlo según el programa de inspección.')}</li>
+            <li>${L('The booster gas enters through a submerged <b>dip tube (sparger)</b>, so it desuperheats by bubbling through the liquid; the high stage draws saturated vapor from the top.', 'El gas del booster entra por un <b>tubo sumergido (sparger)</b>, de modo que se desobrecalienta burbujeando en el líquido; la etapa de alta aspira vapor saturado desde arriba.')}</li>
+          </ul>`,
+          data: { recommendation: 'two_stage_compression', single_stage_ratio: round1(c.ratio), intermediate_pressure_psig: round1(pi - 14.696), intermediate_saturation_F: round1(ti), intercooler_liquid_out_F: round1(Math.min(c.liqF, ti + 10)), booster_ratio: round1(r1), booster_discharge_F: round1(d1), high_stage_ratio: round1(r2), high_stage_discharge_F: round1(d2), ...(side ? { food_plant_option: { intermediate_saturation_F: tiSide, intermediate_pressure_psig: round1(side.ps - 14.696), booster_ratio: round1(side.s1), booster_discharge_F: round1(side.e1), high_stage_ratio: round1(side.s2), high_stage_discharge_F: round1(side.e2) } } : {}) }
         });
       } else if (!c.trans && c.dischF > 250) {
         // 2. Hot discharge but ratio still fine for one stage
@@ -1540,7 +1565,7 @@
       dComp: W("Suction high and head low at the same time means the compressor is not pumping: internal leakage.", "Succión alta y descarga baja a la vez significa que el compresor no está bombeando: fuga interna.", ['comp']),
       dHighSuct: W("High suction means more heat than design or overfeeding.", "Succión alta significa más calor que el de diseño o sobrealimentación.", ['txv', 'hbRef']),
       frOk: W("Consistent readings are valuable: they become the equipment's healthy baseline.", "Las lecturas coherentes son valiosas: se convierten en la línea base sana del equipo.", ['hbRef']),
-      recTwoStage: W("Splitting compression in two stages with an intercooler keeps each stage near its best efficiency and cools the gas between stages.", "Dividir la compresión en dos etapas con intercooler mantiene cada etapa cerca de su mejor eficiencia y enfría el gas entre etapas.", ['stoecker', 'hbRef', 'iiar2', 'comp']),
+      recTwoStage: W("Splitting compression in two stages with an intercooler keeps each stage near its best efficiency and cools the gas between stages. It pays back only in low-temperature duty with a high overall ratio; in comfort, chillers or medium temperature the ratio is low and one stage is the right choice.", "Dividir la compresión en dos etapas con intercooler mantiene cada etapa cerca de su mejor eficiencia y enfría el gas entre etapas. Solo se justifica en baja temperatura con una relación global alta; en confort, chillers o media temperatura la relación es baja y lo correcto es una etapa.", ['stoecker', 'hbRef', 'iiar2', 'comp']),
       recCooling: W("When the ratio is fine but the refrigerant runs hot (ammonia, CO₂), cooling the compressor is cheaper than adding a stage.", "Cuando la relación es buena pero el refrigerante calienta mucho (amoníaco, CO₂), enfriar el compresor es más barato que agregar una etapa.", ['stoecker', 'comp']),
       recIndirect: W("An indirect system trades some efficiency for keeping ammonia out of occupied and food areas.", "Un sistema indirecto cambia algo de eficiencia por mantener el amoníaco fuera de áreas ocupadas y de alimentos.", ['ashrae15', 'iiar2', 'en378', 'stoecker']),
       recVacuum: W("Choosing a refrigerant with positive suction pressure at the evaporating temperature avoids air and moisture ingress.", "Elegir un refrigerante con presión de succión positiva a la temperatura de evaporación evita la entrada de aire y humedad.", ['ashrae34', 'hbRef', 'fgas']),
@@ -1581,7 +1606,7 @@
       $('detailBody').innerHTML = `
         <div class="alert-box ${a.cls || ''} detail-msg">${a.html}</div>
         ${d ? `<h4>${t.dWhy}</h4><p>${d.why[state.lang]}</p>` : ''}
-        <h4>${t.dSteps}</h4><div class="detail-steps">${steps.replace(/<div class="tip-fine">[\s\S]*?<\/div>/g, '').replace(/<b class="tip-title">[\s\S]*?<\/b>/, '')}</div>
+        <h4>${t.dSteps}</h4><div class="detail-steps">${steps.replace(/<div class="tip-fine">[\s\S]*?<\/div>/g, '').replace(/<b class="tip-title">[\s\S]*?<\/b>/, '')}${a.detailHtml || ''}</div>
         <h4>${t.dCtx}</h4><p class="detail-ctx">${esc(contextNow())}</p>
         ${d && d.refs.length ? `<h4>${t.dRefs}</h4><ol class="detail-refs">${[...d.refs, ...(state.ref === 'R717' && !d.refs.includes('iiar6') ? ['iiar6'] : [])].map(k => `<li>${refText(k)}</li>`).join('')}</ol>` : ''}
         <p class="tip-fine">${t.tipFine}</p>`;
@@ -1642,7 +1667,7 @@
     let tsNow = null;
     state.view = 'single';
     function renderView(c) {
-      const t = T(), can = lastRecs.some(x => x.key === 'recTwoStage');
+      const t = T(), can = lastRecs.some(x => x.key === 'recTwoStage') && state.ref !== 'R744'; // a CO2 booster discharges into the MT suction, not into this intercooler
       if (!can) state.view = 'single'; // leaving the scenario returns to the single-stage diagram
       const two = state.view === 'two';
       $('viewBar').hidden = !can;
@@ -1662,6 +1687,10 @@
       $('tsCondTitle').textContent = t.condenser;
       $('tsEvapTitle').textContent = t.modes[state.mode][0];
       $('tsLiq').setAttribute('stroke', c.scF > 0 ? '#1d4ed8' : SAT_COND);
+      $('tsCoilLbl').textContent = t.tsCoil(formatPress(c.highPsia));
+      $('tsSubLbl').textContent = t.tsSub(formatTemp(s.liqOut));
+      $('tsNote1').textContent = t.tsNote1(formatTemp(s.liqIn), formatTemp(s.liqOut));
+      $('tsNote2').textContent = t.tsNote2(formatPress(c.highPsia));
     }
     function setView(v) {
       state.view = v;
@@ -1740,7 +1769,7 @@
       else if (c.shF > 22) A('shHi', 'warn', t.aShHi);
       if (!c.trans && c.scF < 2) A('scLo', 'warn', t.aScLo);
       if (c.lowPsia < 14.696) A('vac', 'warn', t.aVac(r.name, formatTemp(c.evapF)));
-      if (!(!c.trans && c.ratio > (state.ref === 'R744' ? 4.5 : 7.5))) state.view = 'single';
+      if (!tsApplies(c)) state.view = 'single';
       lastRecs = recommendations(c);
       lastRecs.forEach(x => L.push(x));
       renderView(c);
