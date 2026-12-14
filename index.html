@@ -33,6 +33,13 @@
     body.anim .extras > .card { animation: alertIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
     .diagram { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #0b1120; }
     .diagram svg { border: 0; border-radius: 0; display: block; }
+    .view-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); background: #0f172a; font-size: 0.78rem; color: var(--text-muted); }
+    .view-bar button { background: transparent; color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; min-height: 30px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .view-bar button.active { background: #7c3aed; border-color: #a78bfa; color: #fff; }
+    .ts-btn { display: inline-block; margin-top: 8px; background: #7c3aed; color: #fff; border: 1px solid #a78bfa; border-radius: 999px; padding: 6px 14px; min-height: 32px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .ts-btn:hover { background: #6d28d9; }
+    .swatch-grad { width: 26px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #ef4444, #f97316 45%, #f97316 55%, #1d4ed8); display: inline-block; }
+    .legend-item[hidden] { display: none; }
     #detail { margin-top: 14px; background: #0b1120; border: 1px solid #38bdf8; border-radius: 10px; padding: 16px 18px; }
     body.anim #detail { animation: tipIn 0.3s ease both; }
     #detail h3 { font-size: 1rem; color: var(--accent); }
@@ -320,21 +327,27 @@
     <!-- SVG diagram -->
     <div class="card svg-wrapper">
       <div class="diagram">
+        <div class="view-bar" id="viewBar" hidden>
+          <span data-i18n="vLabel">Diagram:</span>
+          <button type="button" data-view="single" data-i18n="vSingle">Single stage</button>
+          <button type="button" data-view="two" data-i18n="vTwo">Two-stage (proposed)</button>
+        </div>
       <svg viewBox="0 0 800 500" id="cycleSvg">
         <defs>
           <linearGradient id="condGrad" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop id="cStop0" offset="0%" stop-color="#ef4444" />
             <stop id="cStop1" offset="25%" stop-color="#f97316" />
-            <stop id="cStop2" offset="80%" stop-color="#3b82f6" />
+            <stop id="cStop2" offset="80%" stop-color="#f97316" />
             <stop id="cStop3" offset="100%" stop-color="#1d4ed8" />
           </linearGradient>
           <linearGradient id="evapGrad" x1="100%" y1="0%" x2="0%" y2="0%">
             <stop offset="0%" stop-color="#06b6d4" />
-            <stop id="eStop1" offset="80%" stop-color="#38bdf8" />
+            <stop id="eStop1" offset="80%" stop-color="#06b6d4" />
             <stop offset="100%" stop-color="#a855f7" />
           </linearGradient>
         </defs>
 
+        <g id="ssView">
         <rect x="20" y="20" width="760" height="200" rx="12" fill="rgba(239,68,68,0.05)" stroke="rgba(239,68,68,0.2)" />
         <text x="40" y="45" fill="#f87171" font-size="12" font-weight="bold" data-i18n="zHigh">HIGH-PRESSURE SIDE (HEAT REJECTION)</text>
         <text x="760" y="45" fill="#f87171" font-size="13" font-weight="bold" text-anchor="end" id="svgHighPress">--</text>
@@ -391,15 +404,87 @@
           <text x="185" y="335" text-anchor="middle" fill="#94a3b8" font-size="10" data-i18n="bSuct">Suction</text>
           <text x="185" y="351" text-anchor="middle" fill="#c084fc" id="svgSuctTemp">--</text>
         </g>
+        </g>
+
+        <!-- Two-stage view (proposed design, shown on demand when the two-stage recommendation is active) -->
+        <g id="tsView" display="none">
+          <rect x="20" y="20" width="760" height="130" rx="12" fill="rgba(239,68,68,0.05)" stroke="rgba(239,68,68,0.2)" />
+          <rect x="20" y="158" width="760" height="174" rx="12" fill="rgba(20,184,166,0.06)" stroke="rgba(20,184,166,0.3)" />
+          <rect x="20" y="340" width="760" height="140" rx="12" fill="rgba(6,182,212,0.05)" stroke="rgba(6,182,212,0.2)" />
+          <text x="40" y="40" fill="#f87171" font-size="12" font-weight="bold" id="tsHighLbl">--</text>
+          <text x="40" y="240" fill="#2dd4bf" font-size="12" font-weight="bold" id="tsIntLbl">--</text>
+          <text x="760" y="470" fill="#22d3ee" font-size="12" font-weight="bold" text-anchor="end" id="tsLowLbl">--</text>
+          <text x="760" y="40" fill="#c4b5fd" font-size="11" font-style="italic" text-anchor="end" data-i18n="tsCap">Proposed two-stage design (estimate)</text>
+
+          <path d="M 110 116 L 110 75 L 250 75" fill="none" stroke="#ef4444" stroke-width="9" stroke-linecap="round" />
+          <path id="tsLiq" d="M 550 75 L 700 75 L 700 250 L 446 250" fill="none" stroke="#1d4ed8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M 700 165 L 545 165" fill="none" stroke="#1d4ed8" stroke-width="7" stroke-linecap="round" />
+          <path d="M 515 165 L 420 165 L 420 208" fill="none" stroke="#14b8a6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M 380 208 L 380 196 L 110 196 L 110 184" fill="none" stroke="#14b8a6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M 110 304 L 110 280 L 360 280" fill="none" stroke="#f87171" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M 446 292 L 620 292 L 620 312" fill="none" stroke="#1e3a8a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M 620 366 L 620 425 L 550 425" fill="none" stroke="#06b6d4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M 250 425 L 110 425 L 110 372" fill="none" stroke="#a855f7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+          <g stroke="rgba(255,255,255,0.55)" stroke-width="3" fill="none">
+            <path class="flow-line" d="M 110 116 L 110 75 L 250 75" />
+            <path class="flow-line" d="M 550 75 L 700 75 L 700 250 L 446 250" />
+            <path class="flow-line" d="M 700 165 L 545 165 M 515 165 L 420 165 L 420 208" />
+            <path class="flow-line" d="M 380 208 L 380 196 L 110 196 L 110 184" />
+            <path class="flow-line" d="M 110 304 L 110 280 L 360 280" />
+            <path class="flow-line" d="M 446 292 L 620 292 L 620 312" />
+            <path class="flow-line" d="M 620 366 L 620 425 L 550 425" />
+            <path class="flow-line" d="M 250 425 L 110 425 L 110 372" />
+          </g>
+
+          <rect x="250" y="50" width="300" height="50" rx="8" fill="url(#condGrad)" />
+          <path d="M 262 60 L 538 60 L 538 75 L 262 75 L 262 90 L 538 90" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="3" />
+          <text x="400" y="122" text-anchor="middle" class="comp-label" id="tsCondTitle">CONDENSER</text>
+
+          <rect x="360" y="208" width="80" height="96" rx="14" fill="#0f172a" stroke="#e2e8f0" stroke-width="3" />
+          <rect x="363" y="256" width="74" height="45" rx="10" fill="#14b8a6" opacity="0.85" />
+          <path d="M 446 250 L 372 260 L 430 270 L 372 281 L 446 292" fill="none" stroke="#93c5fd" stroke-width="3" />
+          <text x="400" y="322" text-anchor="middle" class="comp-label" data-i18n="tsIC">INTERCOOLER</text>
+
+          <path d="M 545 153 L 545 177 L 515 153 L 515 177 Z" fill="#1e293b" stroke="#e2e8f0" stroke-width="2" stroke-linejoin="round" />
+          <text x="530" y="194" text-anchor="middle" class="comp-sub" data-i18n="tsFeed">Feed valve</text>
+
+          <path d="M 597 312 L 643 312 L 597 366 L 643 366 Z" fill="#1e293b" stroke="#e2e8f0" stroke-width="3" stroke-linejoin="round" />
+          <text x="655" y="334" class="comp-label" data-i18n="svgTxv1">EXPANSION</text>
+          <text x="655" y="350" class="comp-label" data-i18n="svgTxv2">VALVE</text>
+
+          <circle cx="110" cy="150" r="34" fill="#1e293b" stroke="#e2e8f0" stroke-width="3" />
+          <path d="M 93 162 L 127 150 L 93 138 Z" fill="#94a3b8" />
+          <text x="155" y="142" class="comp-label" data-i18n="tsHS">HIGH STAGE</text>
+          <text x="155" y="158" class="comp-sub" id="tsHsInfo">--</text>
+
+          <circle cx="110" cy="338" r="34" fill="#1e293b" stroke="#e2e8f0" stroke-width="3" />
+          <path d="M 93 350 L 127 338 L 93 326 Z" fill="#94a3b8" />
+          <text x="155" y="330" class="comp-label" data-i18n="tsBooster">BOOSTER</text>
+          <text x="155" y="346" class="comp-sub" id="tsBoInfo">--</text>
+
+          <rect x="250" y="400" width="300" height="50" rx="8" fill="url(#evapGrad)" />
+          <path d="M 538 410 L 262 410 L 262 425 L 538 425 L 538 440 L 262 440" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="3" />
+          <text x="400" y="390" text-anchor="middle" class="comp-label" id="tsEvapTitle">EVAPORATOR</text>
+
+          <g class="temp-badge">
+            <rect x="650" y="385" width="100" height="38" rx="6" fill="#0f172a" stroke="#06b6d4" />
+            <text x="700" y="400" text-anchor="middle" fill="#94a3b8" font-size="10" data-i18n="bEvap">Evap. sat.</text>
+            <text x="700" y="416" text-anchor="middle" fill="#22d3ee" id="tsEvapTemp">--</text>
+            <rect x="150" y="436" width="90" height="38" rx="6" fill="#0f172a" stroke="#a855f7" />
+            <text x="195" y="451" text-anchor="middle" fill="#94a3b8" font-size="10" data-i18n="bSuct">Suction</text>
+            <text x="195" y="467" text-anchor="middle" fill="#c084fc" id="tsSuctTemp">--</text>
+          </g>
+        </g>
       </svg>
 
       <div class="legend">
-        <div class="legend-item"><span class="dot" style="background:#ef4444"></span><span data-i18n="lg1">Hot gas</span></div>
-        <div class="legend-item"><span class="dot" style="background:#f97316"></span><span data-i18n="lg2">Desuperheating</span></div>
-        <div class="legend-item"><span class="dot" style="background:#3b82f6"></span><span data-i18n="lg3">Liquid</span></div>
-        <div class="legend-item"><span class="dot" style="background:#1d4ed8"></span><span data-i18n="lg4">Subcooled</span></div>
-        <div class="legend-item"><span class="dot" style="background:#06b6d4"></span><span data-i18n="lg5">Cold mix</span></div>
-        <div class="legend-item"><span class="dot" style="background:#a855f7"></span><span data-i18n="lg6">Suction vapor</span></div>
+        <div class="legend-item"><span class="dot" style="background:#ef4444"></span><span data-i18n="lg1">Hot gas (superheated)</span></div>
+        <div class="legend-item"><span class="dot" style="background:#f97316"></span><span data-i18n="lg2">Condensing (saturated)</span></div>
+        <div class="legend-item"><span class="dot" style="background:#1d4ed8"></span><span data-i18n="lg3">Subcooled liquid</span></div>
+        <div class="legend-item"><span class="dot" style="background:#06b6d4"></span><span data-i18n="lg4">Evaporating (saturated)</span></div>
+        <div class="legend-item"><span class="dot" style="background:#a855f7"></span><span data-i18n="lg5">Superheated vapor</span></div>
+        <div class="legend-item" id="lgInt" hidden><span class="dot" style="background:#14b8a6"></span><span data-i18n="lg7">Intermediate (saturated)</span></div>
+        <div class="legend-item"><span class="swatch-grad"></span><span data-i18n="lg6">Gradient = superheat / subcooling zone</span></div>
       </div>
       </div>
 
@@ -531,7 +616,9 @@
         evapZones: "Liquid-vapor mix ← Superheated vapor",
         svgComp: "COMPRESSOR", svgTxv1: "EXPANSION", svgTxv2: "VALVE",
         bDisch: "Discharge", liqLine: "Liquid line", gcOut: "GC outlet", bEvap: "Evap. sat.", bSuct: "Suction",
-        lg1: "Hot gas", lg2: "Desuperheating", lg3: "Liquid", lg4: "Subcooled", lg5: "Cold mix", lg6: "Suction vapor",
+        lg1: "Hot gas (superheated)", lg2: "Condensing (saturated)", lg3: "Subcooled liquid", lg4: "Evaporating (saturated)", lg5: "Superheated vapor", lg6: "Gradient = superheat / subcooling zone", lg7: "Intermediate (saturated)",
+        tsCap: "Proposed two-stage design (estimate)", tsIC: "INTERCOOLER", tsFeed: "Feed valve", tsHS: "HIGH STAGE", tsBooster: "BOOSTER", tsHigh: "HIGH PRESSURE", tsInt: "INTERMEDIATE", tsLow: "LOW PRESSURE",
+        vLabel: "Diagram:", vSingle: "Single stage", vTwo: "Two-stage (proposed)", tsShow: "⇄ Show it on the diagram as two-stage", tsBack: "⇄ Back to the single-stage diagram",
         disclaimer: "Saturation pressures interpolated from P-T tables. Discharge temperature is an ideal-gas estimate with 70% isentropic efficiency: for learning, not field diagnosis.",
         vac: "inHg vac.",
         modes: {
@@ -643,7 +730,9 @@
         evapZones: "Mezcla líquido-vapor ← Vapor sobrecalentado",
         svgComp: "COMPRESOR", svgTxv1: "VÁLVULA DE", svgTxv2: "EXPANSIÓN",
         bDisch: "Descarga", liqLine: "Línea líquido", gcOut: "Salida GC", bEvap: "Evap. sat.", bSuct: "Succión",
-        lg1: "Gas caliente", lg2: "Desobrecalentamiento", lg3: "Líquido", lg4: "Subenfriado", lg5: "Mezcla fría", lg6: "Vapor de succión",
+        lg1: "Gas caliente (sobrecalentado)", lg2: "Condensando (saturado)", lg3: "Líquido subenfriado", lg4: "Evaporando (saturado)", lg5: "Vapor sobrecalentado", lg6: "Degradado = zona de superheat / subcooling", lg7: "Intermedio (saturado)",
+        tsCap: "Diseño en dos etapas propuesto (estimado)", tsIC: "INTERCOOLER", tsFeed: "Válvula de alimentación", tsHS: "ETAPA DE ALTA", tsBooster: "BOOSTER", tsHigh: "ALTA PRESIÓN", tsInt: "INTERMEDIA", tsLow: "BAJA PRESIÓN",
+        vLabel: "Diagrama:", vSingle: "Una etapa", vTwo: "Dos etapas (propuesto)", tsShow: "⇄ Verlo en el diagrama en dos etapas", tsBack: "⇄ Volver al diagrama de una etapa",
         disclaimer: "Presiones de saturación interpoladas de tablas P-T. La temperatura de descarga es una estimación de gas ideal con eficiencia isoentrópica del 70 %: para estudio, no para diagnóstico en campo.",
         vac: "inHg vac.",
         modes: {
@@ -1272,6 +1361,15 @@
 
     // ---------------- Technology recommendations (only when the case warrants it) ----------------
     // Each returns { key, cls:'rec', html (short message), tipHtml (specific, computed suggestion), data (for Copy for AI) }
+    const SAT_COND = '#f97316';
+    function twoStageCalc(c) {
+      const pi = Math.sqrt(c.lowPsia * c.highPsia);
+      const ti = getSatTempF(state.ref, pi);
+      const r1 = pi / c.lowPsia, r2 = c.highPsia / pi;
+      return { pi, ti, r1, r2, d1: dischargeF(c.r, c.suctF, r1), d2: dischargeF(c.r, ti + 2, r2) };
+    }
+    const tsButton = () => `<button type="button" class="ts-btn" data-act="ts">${state.view === 'two' ? T().tsBack : T().tsShow}</button>`;
+
     function recommendations(c) {
       const es = state.lang === 'es', L = (en, sp) => es ? sp : en;
       const r = c.r, out = [];
@@ -1284,11 +1382,7 @@
 
       // 1. Two-stage / compound / cascade when one stage is not viable
       if (!c.trans && c.ratio > (state.ref === 'R744' ? 4.5 : 7.5)) {
-        const pi = Math.sqrt(c.lowPsia * c.highPsia);
-        const ti = getSatTempF(state.ref, pi);
-        const r1 = pi / c.lowPsia, r2 = c.highPsia / pi;
-        const d1 = dischargeF(r, c.suctF, r1);
-        const d2 = dischargeF(r, ti + 2, r2);
+        const { pi, ti, r1, r2, d1, d2 } = twoStageCalc(c);
         // Food plants often set the NH3 intermediate near 18 °F so it can also feed 35–40 °F process rooms / glycol chillers.
         const tiSide = 18, side = state.ref === 'R717' && ti > tiSide + 3 ? (() => {
           const ps = getSatPsia('R717', tiSide), s1 = ps / c.lowPsia, s2 = c.highPsia / ps;
@@ -1313,7 +1407,7 @@
               row(L('High stage ratio', 'Relación etapa de alta'), `${r2.toFixed(2)} : 1`),
               row(L('High stage discharge (est.)', 'Descarga etapa de alta (est.)'), Tt(d2)),
               row(L('Single stage today', 'Una etapa hoy'), `${c.ratio.toFixed(2)} : 1 · ${Tt(c.dischF)}`)
-            ]) + `<ul>${d2 > 225 ? `<li>${L(`<b>High stage still runs hot (${Tt(d2)}):</b> add thermosyphon oil cooling or water-jacketed heads on that stage.`, `<b>La etapa de alta sigue caliente (${Tt(d2)}):</b> agregar enfriamiento de aceite por termosifón o cabezas con camisa de agua en esa etapa.`)}</li>` : ''}<li>${L('The intercooler desuperheats booster gas and subcools the liquid; its pressure can also serve medium-temperature side loads (processing rooms, glycol chillers).', 'El intercooler desobrecalienta el gas del booster y subenfría el líquido; a su presión también puede alimentar cargas de media temperatura (salas de proceso, chillers de glicol).')}</li>${side ? `<li>${L(`<b>Food plant option:</b> if the intermediate level also feeds process rooms or glycol chillers at 35–40 °F, it is usually set lower, around ${P(side.ps)} (${Tt(tiSide)} sat.), for enough ΔT. Then the booster runs ${side.s1.toFixed(2)}:1 (${Tt(side.e1)}) and the high stage ${side.s2.toFixed(2)}:1 (${Tt(side.e2)}). This moves work to the high stage, so it is normally an oil-injected screw with oil cooling, whose real discharge stays far below this dry-compression estimate.`, `<b>Opción planta de alimentos:</b> si el nivel intermedio también alimenta salas de proceso o chillers de glicol a 35–40 °F, suele bajarse a unos ${P(side.ps)} (${Tt(tiSide)} sat.) para tener suficiente ΔT. Entonces el booster trabaja a ${side.s1.toFixed(2)}:1 (${Tt(side.e1)}) y la etapa de alta a ${side.s2.toFixed(2)}:1 (${Tt(side.e2)}). Esto pasa trabajo a la etapa de alta, por eso normalmente es un tornillo con inyección y enfriamiento de aceite, cuya descarga real queda muy por debajo de esta estimación de compresión seca.`)}</li>` : ''}${state.ref === 'R717' && Math.max(d2, side ? side.e2 : 0) > 225 ? `<li>${L('<b>Food-grade oil (NSF H1):</b> check the oil supplier\'s maximum temperature against the high-stage discharge; many plants keep it well below 250 °F with oil cooling.', '<b>Aceite grado alimenticio (NSF H1):</b> comparar la temperatura máxima del proveedor de aceite con la descarga de la etapa de alta; muchas plantas la mantienen bien por debajo de 250 °F con enfriamiento de aceite.')}</li>` : ''}<li>${alt}</li><li>${L('Validate: set Application to the intermediate temperature and run each stage separately; both should stay below ~4.5:1 and ~250 °F.', 'Validar: corre cada etapa por separado con la temperatura intermedia; ambas deberían quedar bajo ~4.5:1 y ~250 °F.')}</li></ul>`,
+            ]) + tsButton() + `<ul>${d2 > 225 ? `<li>${L(`<b>High stage still runs hot (${Tt(d2)}):</b> add thermosyphon oil cooling or water-jacketed heads on that stage.`, `<b>La etapa de alta sigue caliente (${Tt(d2)}):</b> agregar enfriamiento de aceite por termosifón o cabezas con camisa de agua en esa etapa.`)}</li>` : ''}<li>${L('The intercooler desuperheats booster gas and subcools the liquid; its pressure can also serve medium-temperature side loads (processing rooms, glycol chillers).', 'El intercooler desobrecalienta el gas del booster y subenfría el líquido; a su presión también puede alimentar cargas de media temperatura (salas de proceso, chillers de glicol).')}</li>${side ? `<li>${L(`<b>Food plant option:</b> if the intermediate level also feeds process rooms or glycol chillers at 35–40 °F, it is usually set lower, around ${P(side.ps)} (${Tt(tiSide)} sat.), for enough ΔT. Then the booster runs ${side.s1.toFixed(2)}:1 (${Tt(side.e1)}) and the high stage ${side.s2.toFixed(2)}:1 (${Tt(side.e2)}). This moves work to the high stage, so it is normally an oil-injected screw with oil cooling, whose real discharge stays far below this dry-compression estimate.`, `<b>Opción planta de alimentos:</b> si el nivel intermedio también alimenta salas de proceso o chillers de glicol a 35–40 °F, suele bajarse a unos ${P(side.ps)} (${Tt(tiSide)} sat.) para tener suficiente ΔT. Entonces el booster trabaja a ${side.s1.toFixed(2)}:1 (${Tt(side.e1)}) y la etapa de alta a ${side.s2.toFixed(2)}:1 (${Tt(side.e2)}). Esto pasa trabajo a la etapa de alta, por eso normalmente es un tornillo con inyección y enfriamiento de aceite, cuya descarga real queda muy por debajo de esta estimación de compresión seca.`)}</li>` : ''}${state.ref === 'R717' && Math.max(d2, side ? side.e2 : 0) > 225 ? `<li>${L('<b>Food-grade oil (NSF H1):</b> check the oil supplier\'s maximum temperature against the high-stage discharge; many plants keep it well below 250 °F with oil cooling.', '<b>Aceite grado alimenticio (NSF H1):</b> comparar la temperatura máxima del proveedor de aceite con la descarga de la etapa de alta; muchas plantas la mantienen bien por debajo de 250 °F con enfriamiento de aceite.')}</li>` : ''}<li>${alt}</li><li>${L('Validate: set Application to the intermediate temperature and run each stage separately; both should stay below ~4.5:1 and ~250 °F.', 'Validar: corre cada etapa por separado con la temperatura intermedia; ambas deberían quedar bajo ~4.5:1 y ~250 °F.')}</li></ul>`,
             L('Geometric-mean intermediate pressure is the classic first estimate; the optimum shifts slightly with the side loads.', 'La presión intermedia por media geométrica es la estimación clásica inicial; el óptimo cambia un poco con las cargas intermedias.')),
           data: { recommendation: 'two_stage_compression', single_stage_ratio: round1(c.ratio), intermediate_pressure_psig: round1(pi - 14.696), intermediate_saturation_F: round1(ti), booster_ratio: round1(r1), booster_discharge_F: round1(d1), high_stage_ratio: round1(r2), high_stage_discharge_F: round1(d2), ...(side ? { food_plant_option: { intermediate_saturation_F: tiSide, intermediate_pressure_psig: round1(side.ps - 14.696), booster_ratio: round1(side.s1), booster_discharge_F: round1(side.e1), high_stage_ratio: round1(side.s2), high_stage_discharge_F: round1(side.e2) } } : {}) }
         });
@@ -1545,6 +1639,41 @@
 
 
     let lastRecs = [];
+    let tsNow = null;
+    state.view = 'single';
+    function renderView(c) {
+      const t = T(), can = lastRecs.some(x => x.key === 'recTwoStage');
+      if (!can) state.view = 'single'; // leaving the scenario returns to the single-stage diagram
+      const two = state.view === 'two';
+      $('viewBar').hidden = !can;
+      document.querySelectorAll('#viewBar [data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
+      $('ssView').setAttribute('display', two ? 'none' : 'inline');
+      $('tsView').setAttribute('display', two ? 'inline' : 'none');
+      $('lgInt').hidden = !two;
+      if (!two || !tsNow) return;
+      const s = tsNow;
+      $('tsHighLbl').textContent = `${t.tsHigh} · ${formatPress(c.highPsia)}`;
+      $('tsIntLbl').textContent = `${t.tsInt} · ${formatPress(s.pi)} · ${formatTemp(s.ti)} sat.`;
+      $('tsLowLbl').textContent = `${t.tsLow} · ${formatPress(c.lowPsia)}`;
+      $('tsHsInfo').textContent = `${s.r2.toFixed(2)}:1 · ${formatTemp(s.d2)}`;
+      $('tsBoInfo').textContent = `${s.r1.toFixed(2)}:1 · ${formatTemp(s.d1)}`;
+      $('tsEvapTemp').textContent = formatTemp(c.evapF);
+      $('tsSuctTemp').textContent = formatTemp(c.suctF);
+      $('tsCondTitle').textContent = t.condenser;
+      $('tsEvapTitle').textContent = t.modes[state.mode][0];
+      $('tsLiq').setAttribute('stroke', c.scF > 0 ? '#1d4ed8' : SAT_COND);
+    }
+    function setView(v) {
+      state.view = v;
+      updateSimulation();
+      if (v === 'two') $('cycleSvg').scrollIntoView && $('cycleSvg').scrollIntoView({ behavior: document.body.classList.contains('anim') ? 'smooth' : 'auto', block: 'nearest' });
+    }
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-act="ts"]');
+      if (b) { e.stopPropagation(); e.preventDefault(); setView(state.view === 'two' ? 'single' : 'two'); return; }
+      const v = e.target.closest('#viewBar [data-view]');
+      if (v) setView(v.dataset.view);
+    }, true);
     // ---------------- Simulator ----------------
     function updateSimulation() {
       const t = T(), c = computeCycle(), r = c.r;
@@ -1573,20 +1702,25 @@
       $('condZones').textContent = c.trans ? t.gcZones : t.condZones;
 
       const pct = v => `${(v * 100).toFixed(0)}%`;
+      tsNow = !c.trans ? twoStageCalc(c) : null;
       if (c.trans) {
         $('cStop1').setAttribute('offset', '45%');
+        $('cStop1').setAttribute('stop-color', '#f97316');
         $('cStop2').setAttribute('offset', '100%');
         $('cStop2').setAttribute('stop-color', '#f59e0b');
         $('cStop3').setAttribute('stop-color', '#f59e0b');
         $('liquidPipe').setAttribute('stroke', '#f59e0b');
       } else {
-        $('cStop1').setAttribute('offset', pct(Math.min(0.40, 0.06 + (c.dischF - c.condF) / 700)));
-        $('cStop2').setAttribute('offset', pct(1 - Math.min(0.35, 0.02 + c.scF / 70)));
-        $('cStop2').setAttribute('stop-color', '#3b82f6');
-        $('cStop3').setAttribute('stop-color', '#1d4ed8');
-        $('liquidPipe').setAttribute('stroke', c.scF > 0 ? '#1d4ed8' : '#3b82f6');
+        // Saturation is drawn as one stable color; only the sensible zones (desuperheat, subcooling, superheat) are gradients.
+        const dischNow = state.view === 'two' && tsNow ? tsNow.d2 : c.dischF;
+        $('cStop1').setAttribute('offset', pct(Math.min(0.40, 0.06 + (dischNow - c.condF) / 700)));
+        $('cStop1').setAttribute('stop-color', SAT_COND);
+        $('cStop2').setAttribute('offset', pct(c.scF > 0 ? 1 - Math.min(0.35, 0.03 + c.scF / 60) : 1));
+        $('cStop2').setAttribute('stop-color', SAT_COND);
+        $('cStop3').setAttribute('stop-color', c.scF > 0 ? '#1d4ed8' : SAT_COND);
+        $('liquidPipe').setAttribute('stroke', c.scF > 0 ? '#1d4ed8' : SAT_COND);
       }
-      $('eStop1').setAttribute('offset', pct(1 - Math.min(0.40, 0.02 + c.shF / 70)));
+      $('eStop1').setAttribute('offset', pct(c.shF > 0 ? 1 - Math.min(0.40, 0.03 + c.shF / 60) : 1));
 
       const speed = Math.min(2.5, 0.5 + c.ratio * 0.12);
       document.querySelectorAll('.flow-line').forEach(el => el.style.animationDuration = `${speed}s`);
@@ -1606,8 +1740,10 @@
       else if (c.shF > 22) A('shHi', 'warn', t.aShHi);
       if (!c.trans && c.scF < 2) A('scLo', 'warn', t.aScLo);
       if (c.lowPsia < 14.696) A('vac', 'warn', t.aVac(r.name, formatTemp(c.evapF)));
+      if (!(!c.trans && c.ratio > (state.ref === 'R744' ? 4.5 : 7.5))) state.view = 'single';
       lastRecs = recommendations(c);
       lastRecs.forEach(x => L.push(x));
+      renderView(c);
       A('note-' + state.ref, '', `${t.aNote(r.name)} ${t.notes[state.ref]}`);
       renderAlerts($('techAlerts'), L);
 
@@ -1891,6 +2027,7 @@
       return {
         simulator: "Refrigeration cycle simulator (vapor compression)",
         prepared_for: client ? client.name : undefined,
+        diagram_view: state.view === 'two' ? 'two_stage_proposed' : 'single_stage',
         generated: new Date().toLocaleString(),
         language: state.lang,
         display_units: state.metric ? "SI (°C, bar gauge)" : "Imperial (°F, PSIG)",
